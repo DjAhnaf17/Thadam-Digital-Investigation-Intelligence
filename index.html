@@ -753,6 +753,290 @@ html[data-motion=balanced] .portal .lens-frame:after,html[data-motion=balanced] 
  .live-graph:after,.link-plot.map:after{display:none}
 }
 </style>
+<style>
+/* Case exploration and showcase controls */
+:root{--tempo:1;--line:#22425e}
+body button,body a{touch-action:manipulation}
+.tools{gap:12px}
+body .lang-control{font:600 12px 'Noto Sans Tamil',Inter,sans-serif;color:#c1dbe9;padding:8px 4px}
+button.case-link,.case-link{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;color:var(--cyan);font:500 14px/1.6 Inter,'Noto Sans Tamil',sans-serif;min-height:38px;text-align:left}
+.case-link .lucide{height:16px;width:16px}
+.case-link:hover{color:white}
+.copy .case-link{margin-top:15px;font-size:13px;gap:10px}
+.copy .case-link:first-letter{color:white}
+.copy .case-link .lucide:first-child{height:18px;width:18px}
+.instrument .art-label{pointer-events:auto;transition:box-shadow .4s,border-color .4s}
+.instrument .art-label:hover{border-color:var(--cyan);box-shadow:0 0 22px #00eaff50}
+#mobileDock{display:none}
+.cmd-options select,.lab-tools select,#insight :is(select,textarea),#siteAddress{background:#081522;color:var(--ice);padding:8px 10px;border:1px solid #284361;border-radius:8px;min-width:0;font-size:14px}
+#insight textarea,#siteAddress{width:100%;resize:vertical}
+.cmd-options label{display:flex;align-items:center;gap:9px}
+.case-story,.local-story,.end-cols{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%}
+.case-story{margin-bottom:clamp(68px,8vw,140px);overflow:hidden;min-height:450px;gap:0}
+.story-copy,.explain-box,.local-story,.share-tile{padding:clamp(28px,3.1vw,60px)}
+.story-copy h2{font-size:clamp(34px,3.3vw,62px)}
+.story-copy p,.local-story p,.share-tile p{margin:16px 0 24px}
+#methods{max-width:360px}
+#methodDetail{padding:18px 0;color:#bdd0e4;max-width:540px;min-height:110px;font-size:15px}
+.chain-art{display:grid;position:relative;isolation:isolate;align-content:center;min-height:410px;height:100%;background:radial-gradient(ellipse at center,#00295677,transparent 65%),#050d1a;border-left:1px solid var(--hair);overflow:hidden}
+.chain-art>.flag,.chain-readout{position:absolute;left:6%;font-size:12px;color:#b6cfe3}
+.chain-art>.flag{top:8%}.chain-readout{bottom:7%}
+#helix{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.relics{display:flex;align-items:center;justify-content:space-evenly;perspective:820px}
+.relics button{position:relative;display:grid;justify-items:start;gap:6px;min-width:23%;padding:17px;background:linear-gradient(142deg,#1c547fdd,#041423fa 65%,#053956d9);box-shadow:5px 6px #071628,6px 7px #2085ac,0 12px 44px #030713a8;transform:translateY(var(--h)) rotateY(-18deg) rotateX(8deg);border-radius:9px;border:1px solid #3a8db5;transition:transform .8s,box-shadow .7s;--h:24px}
+.relics button:nth-child(2){--h:-33px}
+.relics button:after{content:"";position:absolute;right:12%;top:12%;width:28%;height:14%;background:repeating-linear-gradient(0deg,#48eaff66 0 1px,transparent 1px 5px)}
+.relics .lucide{color:var(--cyan);margin-bottom:12px;width:29px;height:29px}
+.relics small{font:12px var(--mono);color:#9aeaff}
+.chain-art.joined button{transform:translateY(0) rotateY(-9deg);box-shadow:0 12px 46px #00d9ff38,0 0 0 1px #12efed}
+.relics button:is(:hover,:focus-visible){transform:translateY(-10px) rotateY(0deg) scale(1.06);border-color:var(--cyan)}
+.explain-box,.local-story{margin-top:30px}
+.stage-tabs,.local-line,.roadmap{display:flex;align-items:center;margin:25px 0;gap:9px}
+.stage-tabs button{flex:1;display:grid;text-align:left;align-content:start;gap:9px;align-self:stretch;background:#081322;color:#a9bdd1;border-bottom:2px solid var(--line);padding:14px;font-size:14px}
+.stage-tabs button[aria-pressed=true]{background:#093049;color:var(--ice);border-color:var(--cyan)}
+.stage-tabs span,.roadmap li:before{color:var(--cyan);font:12px var(--mono)}
+#reasonText{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+#reasonText p{padding-top:6px}
+.limit-prompt{padding-top:20px;border-top:1px solid var(--hair);margin-top:18px}
+#limits{margin-top:16px}
+.local-line{justify-content:center}
+.local-line div{display:grid;justify-items:center;gap:14px;color:#b3d0e4;font:12px var(--mono)}
+.local-line .lucide{width:53px;height:53px;background:#071523;border:1px solid var(--line);padding:13px;border-radius:15px;color:var(--cyan)}
+.local-line b{flex:1;position:relative;background:#13deff44;height:1px;min-width:9px}
+.local-line b:after{content:"";position:absolute;left:0;top:-2px;width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px cyan;animation:transfer calc(3.2s / var(--tempo)) infinite ease-in-out}
+@keyframes transfer{0%{opacity:0}30%,70%{opacity:1}100%{left:100%;opacity:0}}
+.end-zone{margin:85px 0 60px}
+.roadmap{list-style:none;align-items:stretch;counter-reset:step;gap:28px;margin:40px 0 85px;padding:0}
+.roadmap li{flex:1;position:relative;padding:28px 0 0;border-top:1px solid #1e657f}
+.roadmap li:before{counter-increment:step;content:"0"counter(step);position:absolute;top:-15px;background:var(--bg);border:1px solid #286991;padding:5px 10px;border-radius:5px}
+.roadmap p,#faq p{font-size:15px;margin-top:6px}
+.crew{margin:28px 0 78px}
+.person{display:flex;align-items:center;gap:14px;padding:23px 18px;position:relative;border:1px solid var(--line);background:linear-gradient(135deg,#0f243e,#081323);border-radius:14px;overflow:hidden;transition:transform .52s,border-color .45s}
+.person:before{content:"";position:absolute;bottom:0;left:0;height:9px;width:100%;opacity:.4;background:repeating-linear-gradient(90deg,#447697 0 1px,transparent 1px 4px,#27405c 4px 7px,transparent 7px 9px)}
+.person:hover{transform:translateY(-5px);border-color:#00f0ffa6}
+.person b{color:var(--cyan);font:500 25px var(--display);border:1px solid #29516f;background:#04182c;padding:12px;border-radius:50%;width:59px;height:59px;display:grid;place-content:center}
+.person span{font:11px var(--mono);display:block;letter-spacing:.08em;color:#8facce}
+.person strong{font:600 18px var(--display);display:block;margin-top:5px}
+.end-cols{grid-template-columns:1.45fr 1fr}
+#faq details{border-bottom:1px solid var(--line);padding:17px 0}
+#faq summary{display:flex;align-items:center;justify-content:space-between;gap:18px;cursor:pointer;font-weight:500}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary:after{content:"+";color:var(--cyan);font:22px var(--mono)}
+#faq [open] summary:after{content:"−"}
+.share-tile{display:grid;justify-items:start;background:radial-gradient(circle at 85% 40%,#123c6838,transparent),#0a172b}
+.share-tile>.lucide{width:58px;height:58px;stroke-width:1.2;color:#00deff;margin-bottom:22px}
+#shareBox{width:min(94vw,440px);padding:26px;text-align:center;border:1px solid var(--line);border-radius:18px;background:#081424}
+#shareBox .icon-btn{float:right}
+#shareBox h3{clear:both}
+#shareBox img{width:min(224px,65vw);margin:20px auto;display:block;border-radius:10px}
+#shareBox p,#insight p{color:#b2c7db}
+#siteAddress{margin:15px 0;font:12px var(--mono)}
+#shareBox .btn{width:100%}
+/* Reconstruction workstation */
+#lab{width:100%;max-width:none;height:100dvh;max-height:none;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 40% 50%,#10294980,transparent 65%),#040912}
+.lab-top,.lab-brand,.lab-tools,.lab-nav,.lab-nav button,.lab-rail>.drow,.zoom-controls,.chain-docs,.info-row,.pair{display:flex;align-items:center}
+.lab-top{justify-content:space-between;gap:15px;padding:13px 3vw;position:sticky;top:0;z-index:8;background:#071120f7;border-bottom:1px solid var(--line)}
+.lab-tools,.lab-brand,.lab-nav,.chain-docs{gap:10px}
+.lab-brand strong{font:700 19px var(--display);letter-spacing:.08em}
+.lab-brand span{color:#8fb4cd;font-size:10px}
+.lab-brand .lucide{width:36px;height:36px;color:var(--cyan)}
+.lab-content{width:min(94%,1600px);margin:0 auto 28px}
+.lab-nav{overflow:auto;scrollbar-width:thin;padding:16px 0;gap:4px}
+.lab-nav button,.lab-tools button,#lab .mini{justify-content:center;gap:8px;border:1px solid transparent;color:#a8c1da;padding:11px 14px;border-radius:8px;min-height:38px;font-size:14px;white-space:nowrap}
+.lab-nav button .lucide,.lab-tools button .lucide{width:17px;height:17px}
+.lab-tools select,#lab .mini{border-color:#24405c;background:#0c1b30}
+#lab button:is(:hover,[aria-pressed=true]),#lab .mini:is(:hover,[aria-pressed=true]){color:var(--cyan);background:#0b2a42;border-color:#1b708b}
+#lab .mini:disabled{opacity:.42;cursor:default}
+.lab-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(295px,25%);gap:16px}
+#scene,#insight,.lab-rail{position:relative;border:1px solid var(--line);border-radius:16px;background-color:#081321;min-width:0}
+#scene{min-height:clamp(440px,58dvh,870px);overflow:hidden;display:grid;align-content:center}
+#insight{display:flex;flex-direction:column;align-items:stretch;gap:11px;padding:clamp(16px,1.5vw,30px);overflow-wrap:anywhere}
+#insight h3{font-size:clamp(19px,1.65vw,30px)}
+#insight small,.info-row span,.custody-list small{color:#94afc8;font-size:13px}
+.info-row,.pair{justify-content:space-between;gap:10px}
+#insight select,#linkNote{width:100%}
+#linkNote{display:grid;gap:7px}
+#linkNote label{font-weight:600}
+.time-hint{padding:10px 12px;color:#ffca70;font-size:13px;border-left:2px solid var(--amber);background:#f59e0b09}
+.board-port{position:absolute;inset:0 0 52px;touch-action:none;cursor:grab;overflow:hidden}
+.board-port:active{cursor:grabbing}
+.board-inner,.board-inner>svg{position:absolute;width:760px;height:432px;transform-origin:0 0}
+.board-inner>svg{fill:none;stroke:#38769c;stroke-width:1.7;pointer-events:none}
+.board-inner .linked{stroke:var(--cyan);stroke-dasharray:6 6;animation:flow calc(3s / var(--tempo)) infinite linear}
+.board-inner .time-link{stroke:var(--amber);stroke-dasharray:7 4}
+.board-inner .annotated{stroke-width:3;stroke:#39dfa3}
+#lab .pin{position:absolute;display:grid;justify-items:start;align-content:center;padding:13px;width:148px;height:82px;border:1px solid #26496c;border-radius:12px;background:linear-gradient(130deg,#102c47,#081729);user-select:none;touch-action:none;cursor:grab;transform:translate(-50%,-50%);box-shadow:0 8px 15px #0003;gap:6px}
+.pin span{font-size:12px;color:#a6bed4}
+.pin strong{font:500 15px var(--mono)}
+.pin .lucide{width:16px;height:16px;position:absolute;right:10px;top:9px;color:#00daff}
+#lab .pin[aria-pressed=true]{box-shadow:0 0 26px #00dfff26;border-color:var(--cyan)}
+.zoom-controls{position:absolute;bottom:10px;left:0;right:0;justify-content:center;gap:8px}
+#scale{min-width:48px;text-align:center;font-size:12px}
+#lab .zoom-controls button{padding:7px 12px}
+.lab-rail{padding:12px 20px;margin:15px 0}
+.lab-rail .flag{color:#aac3d9}
+#eventList{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px;gap:6px}
+#eventList button{display:grid;gap:3px;position:relative;border-top:2px solid #183753;text-align:left;padding:10px 12px;border-radius:0 0 8px 8px}
+#eventList button:before{content:"";width:8px;height:8px;position:absolute;top:-5px;left:13px;border-radius:50%;background:#427091}
+#eventList button[aria-pressed=true]:before{background:var(--cyan);box-shadow:0 0 10px #00eaff}
+#eventList button.past{border-color:#109db6}
+#eventList strong{font:500 16px var(--mono)}
+#eventList small{font-size:11px;color:#a8c1db}
+.tn-map,#earth{position:absolute;height:98%;width:100%;object-fit:contain;inset:1% 0}
+.tn-map path[data-district]{fill:#0c3456;stroke:#39709c;stroke-width:.76;cursor:pointer}
+.tn-map path[data-district]:is(:hover,.chosen){fill:#126996;stroke:var(--cyan)}
+.tn-map g{cursor:pointer;fill:var(--cyan);stroke:none}
+.tn-map text{fill:#e2faff;font:bold 12px var(--mono)}
+.tn-map g path{stroke:#88bfdf;fill:none}
+.tn-map .coverage{fill:#37dcff36;stroke:#49ccff;stroke-dasharray:3 2}
+.tn-map .selected{fill:var(--amber)}
+.tn-map .selected .coverage{stroke:var(--amber);fill:#e8a4364c;transform-origin:center;transform-box:fill-box;animation:ping calc(3.5s / var(--tempo)) infinite ease-out}
+.tn-map .arc{stroke:var(--cyan);stroke-width:1.5;fill:none;stroke-dasharray:4 6;animation:flow calc(3s / var(--tempo)) infinite linear;pointer-events:none}
+.map-caption{position:absolute;bottom:16px;right:20px;color:var(--cyan);font:12px/1.7 var(--mono);text-align:right;pointer-events:none}
+.map-caption span{color:#acc1d6}
+#earth{touch-action:pan-y;cursor:grab}
+.scene-compare,.scene-custody{padding:clamp(14px,2vw,36px);gap:18px}
+.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sheet-side{padding:18px;background:#0c1c32db;border:1px solid #244660;border-radius:14px}
+.sheet-side .flag,.seal{margin-bottom:15px}
+.pair{padding:10px 6px;border-bottom:1px solid #4074a32e;font-size:14px;color:#b0c9df}
+.pair.diff{color:#ffc440;background:#bf742416}
+.pair.checking{background:#06758b59}
+.seal{font:12px var(--mono);color:#58c7fb;margin-top:22px}
+.sheet-side .digest,#insight .digest{font:12px/1.55 var(--mono);overflow-wrap:anywhere;word-break:break-all}
+.custody-list{max-height:55vh;overflow:auto}
+.custody-list>div{border-left:1px solid #20708e;margin-left:9px;display:flex;gap:22px;padding:16px 20px;position:relative;align-items:center}
+.custody-list>div:before{content:"";position:absolute;top:26px;left:-5px;background:#4bcff3;width:9px;height:9px;border-radius:50%}
+.custody-list strong,.custody-list time{color:var(--cyan);font:13px var(--mono)}
+.custody-list small{display:block;overflow-wrap:anywhere}
+body:has(#lab[open]) #cosmos,body:has(#lab[open]) #flowCanvas{visibility:hidden}
+html[lang=ta] :is(h2,h3,.flag,.eyebrow,.kicker,.metric strong,.case-link,.mini,.mono,.nav a,.tagline){letter-spacing:0;line-height:1.6}
+html[lang=ta] :is(h2,h3,.flag,.eyebrow,.kicker,.mono,.tagline,.pane-title){font-family:'Noto Sans Tamil',Inter,sans-serif}
+html[lang=ta] h2{font-size:clamp(24px,2.7vw,48px)}
+html[lang=ta] h3{font-size:18px}
+html[lang=ta] .tagline{font-size:clamp(16px,1.35vw,23px)}
+html[lang=ta] .copy .btn{font-size:13px}
+html[lang=ta] :is(button,.flag){line-height:1.6}
+html[lang=ta] :is(.switch button,.step,.node,.metric small,.metric strong,.case-nav button,.tag){font-size:12px;white-space:normal;overflow-wrap:anywhere}
+html[lang=ta] :is(.nav a,.flag,.eyebrow,.agent,.layer small,.person span){font-size:11px}
+html[lang=ta] :is(.metric,.case-select,.node){min-width:0}
+html[lang=ta] .pin span{font-size:10px;padding-right:12px}
+html[lang=ta] :is(.metric,.matcher,.case-nav button){gap:9px}
+html[lang=ta] #graph{height:690px}
+html[lang=ta] .crew .person strong{font-size:16px}
+html[lang=ta] .nav{gap:17px}
+html[lang=ta] .actions{gap:10px}
+@media(max-width:1260px){
+ .tools .status,html[lang=ta] .tools .status{display:none}
+ .tools{gap:9px}.nav{gap:22px}
+ .person{padding-inline:12px;gap:9px}.person b{width:42px;height:42px;font-size:21px}
+}
+@media(max-width:1050px){
+ .nav{gap:15px}.nav a{font-size:12px}.lab-nav button{font-size:13px;padding:11px}
+ html[lang=ta] .nav{gap:8px}
+ .local-story,.case-story{grid-template-columns:1fr;gap:22px}
+ .local-story{gap:0}
+ .chain-art{border-left:none;border-top:1px solid var(--hair);min-height:340px}
+ .stage-tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:900px){
+ .lab-grid{grid-template-columns:1fr}
+ #scene{min-height:clamp(365px,55vh,470px)}
+ .lab-content{display:flex;flex-direction:column}
+ .lab-grid{display:contents}
+ .lab-rail{order:2;flex:none}#insight{order:3}
+ .scene-compare,.scene-custody{margin-bottom:14px}
+ .lab-tools{gap:5px}
+ #lab .lab-tools :is(select,button){padding:7px 10px}
+ .lab-top{padding:10px 3%}
+ .end-cols{grid-template-columns:1fr;gap:30px}
+ .copy .case-link{margin-top:8px}
+ .tools .share-head{display:none}
+ #mobileDock{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:98;background:#06101bf7;padding:9px 1% calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);justify-content:space-evenly}
+ #mobileDock>*{display:grid;justify-items:center;gap:4px;color:#a9c6df;font:11px/1.45 Inter,'Noto Sans Tamil',sans-serif;flex:1}
+ #mobileDock .lucide{width:19px;height:19px}
+ #mobileDock :is([aria-current],:active){color:var(--cyan)}
+ footer{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+ html{scroll-padding-bottom:75px}
+ .exit-tech,.xray .exit-tech{bottom:78px}
+ body:has(dialog[open]) #mobileDock{visibility:hidden}
+ .lab-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+ .lab-nav button{white-space:normal;padding:6px;font-size:12px;line-height:1.3;gap:6px}
+ .lab-nav button:nth-child(4),.lab-nav button:nth-child(5){grid-row:2}
+ .lab-nav:after{color:#5585a5;align-self:center;text-align:center;font:10px var(--mono);content:"THADAM"}
+}
+@media(max-width:650px){
+ .copy .case-link{display:none}
+ .stage-tabs{grid-template-columns:repeat(2,1fr)}
+ #reasonText,.roadmap,.crew{display:grid;grid-template-columns:1fr}
+ .crew{gap:10px}.person{padding:15px;gap:16px}
+ .person b{width:49px;height:49px}
+ .explain-box,.story-copy,.share-tile,.local-story{padding:19px}
+ .stage-tabs button{padding:10px}
+ .chain-art{min-height:315px}
+ .chain-art>.flag,.chain-readout{font-size:10px;right:5%}
+ .relics button{padding:11px;gap:5px;width:25%}
+ .relics .lucide{width:19px;height:19px}
+ .relics small,.local-line div{font-size:10px}
+ .local-line{gap:4px}.local-line .lucide{width:36px;height:36px;padding:7px}
+ .local-line b{min-width:4px}
+ .lab-brand :is(strong,.flag){display:none}
+ .lab-brand .lucide{width:28px;height:28px}
+ .lab-top{gap:6px}
+ .lab-nav{padding:8px 0}
+ #lab .lab-nav button{display:grid;justify-items:center;text-align:center;padding:7px 4px}
+ #lab .lab-nav:after{content:none}
+ .lab-nav{grid-template-columns:repeat(5,1fr)}
+ .lab-nav button:nth-child(4),.lab-nav button:nth-child(5){grid-row:auto}
+ #lab .lab-nav button{font-size:10px;overflow-wrap:anywhere;min-width:0}
+ #lab .lab-tools :is(button,select){min-height:38px;padding:7px;font-size:12px}
+ #scene{min-height:clamp(315px,43vh,415px)}
+ .lab-rail{padding:10px;margin:10px 0}
+ .lab-rail>.drow{gap:8px;justify-content:center}
+ #eventList{gap:3px}#eventList button{padding:8px 1px 5px;text-align:center;font-size:10px}
+ #eventList button strong{font-size:12px}
+ #eventList small{display:none}
+ .sheet-side{padding:7px}.sheet-side .flag{letter-spacing:0;min-height:30px;font-size:10px}
+ .sheet-side .digest{font-size:10px}
+ .pair-grid{gap:6px}
+ .pair{display:grid;gap:3px;font-size:12px}
+ .scene-compare,.scene-custody{padding:10px}
+ #lab .zoom-controls button{padding:6px 10px}
+ .chain-docs{gap:4px}#lab .chain-docs button{font-size:11px;padding:7px}
+ .map-caption{font-size:10px}
+ html[lang=ta] :is(.metric small,.metric strong,.step,.node,.copy .btn,.switch button,.tools .lang-control){font-size:10px}
+ html[lang=ta] .metric{padding-left:2%;gap:4px}
+ html[lang=ta] .actions{flex-wrap:wrap}
+ .tools{gap:7px}
+}
+@media(max-width:365px){.cmd-key kbd{display:none}.tools{gap:5px}.tools .lang-control{font-size:10px}.tools .cmd-key{padding:6px}.lab-brand .lucide{width:23px}}
+@media(max-height:510px){#mobileDock{display:none}.lab-top{position:relative}}
+
+
+#lab [hidden]{display:none}
+.tools .lang-control{flex-shrink:0}
+html[data-eco=true] :is(.scanlines,#cursor,#spot,.live-graph:after,.map:after){display:none}
+html[data-eco=true] .glass{backdrop-filter:none}
+html[data-eco=true] :is(.orbit,.stamp:before,.local-line b:after){animation:none}
+#eco[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+#mobileDock{background-color:#06101b}
+html[lang=ta] .case-link,html[lang=ta] .lab-tools .mini{font-size:12px}
+#lab select{max-width:100%}
+.relics button{text-decoration:none}
+#manifestoTA{max-width:1100px;text-align:center;margin:30px auto}
+#rings .target{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ #rings{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[lang=ta] #rings h3{font-size:14px}
+ html[lang=ta] .zoom-controls{gap:4px}
+ html[lang=ta] #lab .zoom-controls button{font-size:11px;padding:6px 8px}
+ html[lang=ta] #lab .zoom-controls button svg{display:none}
+ html[lang=ta] .zoom-controls #scale{min-width:36px}
+ html[lang=ta] #eventList button{font-size:9px;overflow-wrap:anywhere}
+ html[lang=ta] #insight select{font-size:12px}
+}
+
+</style>
 </head>
 <body>
 <script>
@@ -776,7 +1060,7 @@ document.addEventListener('click',captureEarlyTap,true);
   <nav class="nav" id="nav" aria-label="Main">
    <a href="#overview" class="active">Overview</a><a href="#workflow">Workflow</a><a href="#architecture">Architecture</a><a href="#agents">Agents</a><a href="#security">Security</a>
   </nav>
-  <div class="tools"><button class="cmd-key" data-commands aria-label="Commands and motion settings" title="Commands and motion settings"><i data-lucide="command"></i><kbd>K</kbd></button><span class="status"><i class="dot"></i>Offline Ready</span>
+  <div class="tools"><button id="langUI" class="lang-control" lang="ta" aria-label="தமிழில் காண்க">தமிழ்</button><button class="icon-btn share-head" data-share aria-label="Share the showcase" title="Share the showcase"><i data-lucide="external-link"></i></button><button class="cmd-key" data-commands aria-label="Commands and motion settings" title="Commands and motion settings"><i data-lucide="command"></i><kbd>K</kbd></button><span class="status"><i class="dot"></i>Offline Ready</span>
    <button type="button" id="motion" class="icon-btn" aria-label="Pause animations" title="Pause animations"><i data-lucide="pause"></i></button>
    <button type="button" id="menu" class="icon-btn" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false"><i data-lucide="menu"></i></button>
   </div>
@@ -800,6 +1084,7 @@ document.addEventListener('click',captureEarlyTap,true);
  <div class="cmd-options"><span class="flag">Motion</span><div id="speeds" class="switch" role="group" aria-label="Motion intensity">
   <button data-speed="cinematic">Cinematic</button><button data-speed="balanced">Balanced</button><button data-speed="reduced">Reduced</button>
  </div></div>
+ <div class="cmd-options"><label>Playback speed <select data-rate aria-label="Playback speed"></select></label><button class="mini" id="eco" aria-pressed="false">Low power</button></div>
  <div id="cmdList" role="listbox" aria-label="Commands"></div>
  <div class="hintline">↑ ↓ &nbsp; Navigate &nbsp; • &nbsp; Enter &nbsp; Select &nbsp; • &nbsp; Esc &nbsp; Close</div>
 </dialog>
@@ -928,6 +1213,7 @@ lucide/dist/esm/lucide.js:
      <a class="btn secondary" id="trace" href="#principles">Scroll to Trace <i data-lucide="arrow-down"></i></a>
      
     </div>
+    <button class="case-link" data-lab="board"><i data-lucide="network"></i>Explore evidence board <i data-lucide="arrow-up-right"></i></button>
    </div>
    <figure class="instrument" aria-label="Call, internet and bank records form a digital fingerprint">
     <svg class="hud" viewBox="0 0 600 600" aria-hidden="true">
@@ -941,7 +1227,7 @@ lucide/dist/esm/lucide.js:
      <g class="anchor"><circle cx="214" cy="196" r="3.2"/><circle cx="396" cy="281" r="3.2"/><circle cx="337" cy="410" r="3.2"/></g>
      <g class="trace"><circle cx="214" cy="196" r="8"/><circle cx="396" cy="281" r="8"/><circle cx="337" cy="410" r="8"/></g>
     </svg>
-    <span class="art-label cdr"><i data-lucide="phone-call"></i>CDR</span><span class="art-label ipdr"><i data-lucide="globe"></i>IPDR</span><span class="art-label bank"><i data-lucide="landmark"></i>BANK</span>
+    <button class="art-label cdr" data-lab="board" data-record="0"><i data-lucide="phone-call"></i>CDR</button><button class="art-label ipdr" data-lab="board" data-record="1"><i data-lucide="globe"></i>IPDR</button><button class="art-label bank" data-lab="board" data-record="2"><i data-lucide="landmark"></i>BANK</button>
    </figure>
   </div>
   <div class="metrics glass">
@@ -956,7 +1242,27 @@ lucide/dist/esm/lucide.js:
 
 <script>lucide.createIcons()</script>
 <section id="principles" class="block-section">
- <div class="wrap">
+ <div class="wrap"><div class="case-story glass" id="problem">
+ <div class="story-copy">
+  <div class="eyebrow">The problem</div>
+  <h2>One debit. <em>Three files.</em></h2>
+  <p>Someone reports a ₹50,000 debit. Was there a call just before it? The answer is buried in separate call, internet and bank records.</p>
+  <div id="methods" class="switch" role="group" aria-label="Compare review methods"><button>Manual review</button><button>With Thadam</button></div>
+  <div id="methodDetail" aria-live="polite"></div>
+  <button data-lab="board" class="case-link">Open evidence board <i data-lucide="arrow-up-right"></i></button>
+ </div>
+ <div class="chain-art">
+  <div class="flag"><span class="dot"></span> Case 026 · Synthetic records</div>
+  <canvas id="helix" aria-hidden="true"></canvas>
+  <div class="relics">
+   <button data-excerpt="1"><i data-lucide="globe"></i><strong>IPDR</strong><small>10:12</small><small>Row 27</small></button>
+   <button data-excerpt="0"><i data-lucide="phone-call"></i><strong>CDR</strong><small>10:14</small><small>Row 184</small></button>
+   <button data-excerpt="2"><i data-lucide="landmark"></i><strong>BANK</strong><small>10:17</small><small>Page 3</small></button>
+  </div>
+  <div class="chain-readout mono">Select a file to inspect its source.</div>
+ </div>
+</div>
+
   <div class="intro">
    <div><div class="eyebrow">01 / Core principles</div><h2>From records to <em>evidence.</em></h2></div>
    <p>Thadam brings call records, internet sessions, subscriber forms and bank statements into one investigation workspace on the officer’s computer.</p>
@@ -984,7 +1290,7 @@ lucide/dist/esm/lucide.js:
   <div class="side"><div class="eyebrow">03 / Evidence integrity</div><h2>Preserve the <em>original.</em></h2>
    <p>Before parsing, Thadam records a SHA-256 hash of each file’s raw bytes, its name, size and timestamp. Originals stay read-only.</p>
    <p>Only an officer can start OCR. Each low-confidence field is flagged for review.</p>
-   <button id="scan" class="btn"><i data-lucide="scan-line"></i>Simulate Intake Scan</button>
+   <div class="dstack"><button id="scan" class="btn"><i data-lucide="scan-line"></i>Simulate Intake Scan</button><button data-lab="compare" class="case-link">Compare file hashes <i data-lucide="arrow-up-right"></i></button></div>
   </div>
   <div class="glass panel">
    <div class="pane-title"><span><i data-lucide="terminal"></i>Evidence intake</span><span class="flag">Simulation</span></div>
@@ -1010,6 +1316,12 @@ lucide/dist/esm/lucide.js:
    </div>
    <div class="layers"></div>
   </div>
+
+<div class="glass local-story">
+ <div><div class="eyebrow">Why local AI?</div><h3>Inside the officer’s workstation</h3>
+ <p>Case files, prompts and answers stay on the workstation. The proposed desktop system can run where an external AI service is unavailable or inappropriate.</p></div>
+ <div class="local-line"><div><i data-lucide="folder-open"></i>Files</div><b></b><div><i data-lucide="database"></i>PostgreSQL</div><b></b><div><i data-lucide="cpu"></i>llama.cpp</div><b></b><div><i data-lucide="file-check-2"></i>Report</div></div>
+</div>
  </div>
 </section>
 <section id="agents" class="block-section">
@@ -1031,6 +1343,14 @@ lucide/dist/esm/lucide.js:
     <div id="agent-info" aria-live="polite"></div>
    </div>
   </div>
+
+<div class="glass explain-box">
+ <div class="eyebrow">Responsible AI</div>
+ <h3>How did the system get this answer?</h3>
+ <div class="stage-tabs" id="reasonTabs"></div>
+ <div id="reasonText" aria-live="polite"></div>
+ <div class="limit-prompt"><button class="mini" id="askLimit" aria-expanded="false" aria-controls="limits"><i data-lucide="messages-square"></i>Who authorised the debit?</button><div id="limits" hidden><strong class="warn">Insufficient evidence</strong><p>Page 3 confirms the debit. It contains no authorisation record. Request that record from the bank before identifying anyone.</p><button data-excerpt="2" class="case-link">Inspect bank page 3 <i data-lucide="external-link"></i></button></div></div>
+</div>
  </div>
 </section>
 <section id="analytics" class="block-section gridfield">
@@ -1108,6 +1428,29 @@ lucide/dist/esm/lucide.js:
  </div>
 </div>
 <p class="impact">Thadam aims to cut manual review and repetitive paperwork, help officers find connections faster, and make records easier to explore in Tamil and English.</p>
+
+<div class="end-zone">
+ <div class="eyebrow">Proposed roadmap</div>
+ <h3>From prototype to evaluation</h3>
+ <ol class="roadmap">
+  <li><strong>Intake</strong><p>Build the local desktop workflow and validate file hashes, parsers and OCR review.</p></li>
+  <li><strong>Analysis</strong><p>Connect specialist agents to case data and verify citations across all three query styles.</p></li>
+  <li><strong>Evaluation</strong><p>Test accuracy, refusals, recovery and performance on held-out records before a pilot.</p></li>
+ </ol>
+ <div class="eyebrow">Meet the team</div><h3>THADAM · 2026</h3>
+ <div class="quad crew"></div>
+ <div class="end-cols">
+ <div id="faq"><div class="eyebrow">Frequently asked questions</div>
+ <details><summary>Is this a live police system?</summary><p>This is a hackathon demonstration. Both cases are synthetic. The chat uses prepared responses and runs entirely in the browser.</p></details>
+ <details><summary>Can I upload case records?</summary><p>The demo uses built-in samples only. The proposed desktop application would process a folder chosen by an investigating officer.</p></details>
+ <details><summary>What does a matching hash prove?</summary><p>A matching hash helps check whether the file bytes have changed since intake. It cannot prove that a statement is true or identify who made a payment.</p></details>
+ <details><summary>Can a tower pinpoint a phone?</summary><p>A record can identify a serving site. Coverage varies. The demonstration uses fictional sites and cannot establish an exact location or journey.</p></details>
+ <details><summary>Which decisions stay with the officer?</summary><p>The officer chooses the evidence, confirms processing, checks source records and decides whether to accept, flag or reject a finding.</p></details>
+ <details><summary>Does the demo work offline?</summary><p>Save the HTML file and open it locally. Fonts, graphics, sample records and the abstract are embedded. The shared link opens the public website.</p></details>
+ </div>
+ <div class="glass share-tile"><i data-lucide="fingerprint"></i><h3>Share the showcase</h3><p>Open the same demonstration on another device.</p><button class="btn secondary" data-share>Show QR code <i data-lucide="arrow-up-right"></i></button></div>
+ </div>
+</div>
   <div id="finale">
  <div class="finish-art"><canvas width="800" height="500" id="finishPrint" aria-hidden="true"></canvas>
  <div id="finishMark"><i data-lucide="fingerprint"></i><span>THADAM<span class="cyan">.</span></span></div></div>
@@ -1125,6 +1468,56 @@ lucide/dist/esm/lucide.js:
  <button class="flag cyan" data-abstract><i data-lucide="download"></i>Project abstract · PDF</button><button class="flag" data-launch>Launch investigation <i data-lucide="arrow-up-right"></i></button>
  <a href="#overview" class="flag">Back to top<i data-lucide="arrow-up"></i></a>
 </div></footer>
+
+<div id="mobileDock" role="navigation" aria-label="Quick access">
+ <a href="#overview"><i data-lucide="fingerprint"></i>Home</a>
+ <button data-lab="board"><i data-lucide="network"></i>Board</button>
+ <button data-launch><i data-lucide="folder-open"></i>Case</button>
+ <a href="#agents"><i data-lucide="cpu"></i>Agents</a>
+ <button data-share><i data-lucide="external-link"></i>Share</button>
+</div>
+<dialog id="shareBox" aria-labelledby="shareTitle">
+ <button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button><div class="eyebrow">THADAM · 2026</div>
+ <h3 id="shareTitle">Share the showcase</h3>
+ <img width="224" height="224" alt="QR code for the public THADAM website">
+ <p>Only the website address is shared. Your session stays on this device.</p>
+ <input id="siteAddress" readonly aria-label="Website address"><button id="copyLink" class="btn">Copy link</button><span id="copyStatus" role="status"></span>
+</dialog>
+<dialog id="lab" aria-label="Case command center">
+ <div class="lab-top">
+  <div class="lab-brand"><i data-lucide="fingerprint"></i><div><strong>THADAM</strong><span class="flag">Command center</span></div></div>
+  <div class="lab-tools">
+   <select id="labCase" aria-label="Synthetic case"><option value="026">Case 026</option><option value="041">Case 041</option></select>
+   <button class="mini" id="labSound" aria-label="Sound effects" aria-pressed="false"></button>
+   <button class="mini" id="labScreen" aria-label="Fullscreen"><i data-lucide="maximize"></i></button>
+   <button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button>
+  </div>
+ </div>
+ <div class="lab-content">
+  <div class="lab-nav" role="group" aria-label="Evidence views">
+   <button data-view="board"><i data-lucide="network"></i>Evidence board</button>
+   <button data-view="map"><i data-lucide="radio-tower"></i>Tower map</button>
+   <button data-view="globe"><i data-lucide="globe"></i>Network globe</button>
+   <button data-view="compare"><i data-lucide="file-check-2"></i>Compare files</button>
+   <button data-view="custody"><i data-lucide="scroll-text"></i>Chain of custody</button>
+  </div>
+  <div class="lab-grid">
+   <div id="scene" class="gridfield"></div>
+   <aside id="insight"></aside>
+  </div>
+  <div class="lab-rail">
+   <div class="drow between"><span class="flag" id="labTime"></span>
+   <div class="lab-tools">
+   <button class="mini" data-move="start" aria-label="Replay"><i data-lucide="rotate-ccw"></i></button>
+   <button class="mini" data-move="prev" aria-label="Previous event"><i data-lucide="arrow-left"></i></button>
+   <button class="mini" data-move="play" aria-label="Play"></button>
+   <button class="mini" data-move="next" aria-label="Next event"><i data-lucide="arrow-right"></i></button>
+   <select data-rate aria-label="Playback speed"></select>
+   </div></div>
+   <div id="eventList"></div>
+  </div>
+ </div>
+</dialog>
 <dialog id="desk" aria-label="THADAM investigation workspace">
  <div class="case-shell">
   <div class="case-bar">
@@ -1236,7 +1629,702 @@ lucide/dist/esm/lucide.js:
 const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>Array.from(p.querySelectorAll(s));
 // Choose once per visit so rotating the phone doesn't rebuild the renderer.
 const compact=matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)').matches;
-const defaultMotion=compact?'balanced':'cinematic';
+const lowSpec=navigator.connection?.saveData||navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2;
+let eco=!!lowSpec,rate=1,tamil=false;
+try{
+ const stored=Number(sessionStorage.getItem('thadam.rate'));if([.5,.75,1,1.25].includes(stored))rate=stored;
+ if(sessionStorage.getItem('thadam.eco')!==null)eco=sessionStorage.getItem('thadam.eco')==='true';
+ tamil=sessionStorage.getItem('thadam.language')==='ta';
+}catch{}
+const showcaseAssets={"districts":[["Ariyalur","M252,192 253,191 254,190 256,188 256,187 255,185 256,184 256,182 255,180 254,180 252,179 250,178 251,177 249,177 248,178 247,176 248,174 246,173 242,173 240,173 241,175 238,175 236,176 236,175 232,176 231,175 230,176 231,178 229,179 228,180 229,181 229,182 227,182 227,183 228,185 226,186 226,189 224,188 225,190 224,192 223,192 223,194 224,195 223,197 221,197 219,199 220,203 218,203 218,206 215,205 215,207 217,208 218,209 219,209 219,211 223,212 225,209 227,209 229,208 232,208 234,207 235,207 238,205 240,202 242,202 244,200 248,199 249,197 250,195 252,192Z"],["Chengalpattu","M303,54 302,52 301,53 300,52 298,53 298,54 296,55 297,57 295,58 297,59 297,58 300,59 298,61 297,62 296,64 296,66 296,67 294,69 291,70 289,68 289,70 289,71 287,71 285,70 285,71 283,72 283,73 286,74 288,75 289,78 287,78 286,79 287,82 284,82 283,83 281,83 279,84 278,83 279,88 277,87 275,89 273,90 274,92 272,93 274,94 274,96 273,96 273,98 271,97 271,99 269,98 270,100 268,100 267,102 266,104 268,106 271,105 273,105 276,104 277,105 279,106 281,109 283,112 285,113 286,112 286,111 288,112 289,113 293,111 294,108 298,102 300,101 303,95 304,90 305,87 307,81 311,72 310,70 310,66 308,66 307,65 308,62 307,62 307,59 306,58 304,57 304,55 303,54Z"],["Chennai","M316,38 314,40 312,39 312,40 308,41 308,43 307,42 306,44 304,45 303,45 302,48 303,49 304,49 304,52 303,53 303,51 302,52 303,54 306,54 307,55 307,57 308,58 310,57 312,57 313,51 314,49 314,46 315,41 316,38Z"],["Coimbatore","M84,179 83,178 82,175 81,175 81,173 80,174 79,175 78,174 76,174 75,176 74,176 71,175 70,175 68,176 69,176 66,178 65,176 62,178 63,181 62,182 59,181 58,183 56,182 56,184 55,185 54,185 51,184 52,186 53,188 53,189 51,190 50,192 52,193 52,192 53,194 54,194 54,196 55,198 54,198 54,199 56,200 58,199 58,201 56,201 52,200 51,202 50,204 49,206 48,209 51,210 54,211 57,212 58,212 61,213 62,215 62,217 64,218 66,218 66,221 63,226 64,227 64,230 63,231 59,230 60,233 61,233 61,237 61,238 61,241 60,244 60,246 61,248 60,248 62,250 61,252 60,255 61,256 64,256 64,257 66,258 66,260 67,260 69,260 72,261 74,259 76,259 77,257 76,257 80,254 79,253 80,252 79,250 76,246 78,243 77,242 79,240 78,237 80,234 84,234 85,234 86,230 84,229 83,228 83,224 83,222 85,220 85,219 89,218 88,219 90,220 92,220 94,219 93,218 95,217 94,215 92,213 91,211 88,211 88,209 86,209 85,206 84,204 86,203 86,200 85,199 90,196 92,195 91,193 89,194 88,193 87,192 86,193 86,191 85,191 85,189 84,188 85,186 85,183 83,183 82,182 82,181 84,181 84,179Z"],["Cuddalore","M278,172 278,170 276,167 274,164 274,159 275,156 277,149 277,145 276,146 275,145 274,146 271,145 272,144 273,144 272,142 273,141 277,142 278,142 278,140 276,140 275,141 275,139 274,139 274,141 273,140 271,139 271,138 269,138 270,142 269,142 269,143 268,144 266,144 262,141 260,141 258,140 256,140 252,139 252,141 253,141 254,143 253,144 251,144 250,146 252,147 253,147 253,148 251,150 251,151 251,154 250,154 248,153 245,154 245,155 243,155 242,157 240,156 239,156 237,155 236,157 234,157 234,158 232,160 230,159 229,160 228,159 225,157 224,157 224,158 225,159 223,160 223,159 220,159 219,161 218,162 217,161 213,162 213,164 212,166 210,166 212,168 213,169 216,173 219,173 221,174 223,174 226,174 227,174 230,175 231,175 232,176 236,175 236,176 238,175 241,175 240,173 242,173 246,173 248,174 247,176 248,178 249,177 251,177 250,178 252,179 254,180 255,180 256,182 256,184 255,185 256,187 256,188 254,190 253,191 252,192 256,190 257,190 260,188 263,187 264,185 266,185 266,183 267,181 269,180 273,178 274,177 275,175 277,176 278,175 278,172ZM276,137 275,138 276,140 277,137 276,137Z"],["Dharmapuri","M192,116 191,116 189,117 188,115 187,116 184,116 182,119 180,118 180,117 179,115 176,115 174,116 173,115 175,114 175,113 172,113 172,111 170,110 168,109 166,110 165,108 163,107 163,106 164,105 163,104 161,105 159,104 158,103 156,102 155,100 156,98 154,96 153,97 152,96 152,95 149,94 148,96 147,94 147,92 144,93 143,94 142,91 140,92 139,92 139,93 140,93 141,95 140,96 141,97 142,96 143,98 144,100 142,102 143,104 142,105 141,105 137,105 136,105 137,107 136,111 135,110 132,113 132,115 131,117 131,119 129,117 127,118 128,120 130,121 128,123 126,125 124,128 122,132 122,133 123,134 127,134 129,136 132,136 135,137 136,136 140,137 144,137 147,135 148,135 149,134 151,134 155,132 163,131 165,134 166,135 166,137 169,135 170,135 170,137 168,138 172,136 172,137 173,138 172,140 172,142 170,144 169,146 170,146 172,145 174,142 175,139 176,138 178,139 178,140 178,141 181,143 185,144 189,143 190,141 192,139 192,138 194,138 194,137 196,137 198,137 199,135 197,134 198,133 198,131 197,130 197,127 199,124 199,123 200,120 194,122 194,121 193,120 192,120 193,118 192,116Z"],["Dindigul","M161,237 159,236 156,236 156,233 158,232 158,230 157,229 157,227 157,225 157,223 158,220 158,219 160,217 160,216 157,216 157,218 154,218 153,221 150,220 146,220 145,221 142,221 141,223 143,222 146,223 147,224 146,228 144,228 144,230 140,230 137,230 137,231 135,230 134,231 132,230 133,227 132,227 130,227 128,228 127,230 126,231 124,228 125,227 124,223 122,225 121,228 120,228 116,227 114,229 113,230 113,232 111,232 110,230 108,229 106,231 103,231 101,233 100,237 101,239 103,239 102,241 101,241 101,244 99,245 98,244 96,248 96,251 98,251 97,254 98,255 98,258 97,257 95,259 94,260 94,261 93,264 92,268 95,267 97,268 97,267 98,267 99,266 100,267 102,265 105,268 107,268 107,267 109,266 110,266 113,264 113,263 114,263 114,264 116,263 117,262 119,262 122,263 124,263 125,262 124,263 125,265 126,266 125,268 123,267 122,267 122,268 124,270 125,271 125,276 129,273 130,274 132,273 136,272 137,273 138,272 140,272 141,271 141,269 143,267 145,267 146,265 147,265 147,264 153,263 157,264 158,266 158,268 157,270 161,272 165,271 165,270 167,268 167,265 165,266 166,264 167,262 169,262 170,261 170,256 170,255 171,254 169,252 168,251 166,250 167,248 168,247 169,245 167,244 163,243 162,243 161,242 160,240 159,240 161,237Z"],["Erode","M104,147 104,146 101,145 97,146 94,144 91,143 90,145 87,145 84,146 83,146 81,146 82,150 79,149 77,147 78,146 77,145 76,147 76,145 74,143 72,143 71,146 69,145 66,145 65,146 65,149 64,150 62,152 61,155 63,159 62,159 61,161 63,163 63,165 66,164 69,165 68,166 68,168 71,169 72,168 74,170 74,171 72,171 71,173 70,175 71,175 74,176 75,176 76,174 78,174 79,175 80,174 81,173 81,175 82,175 83,178 84,179 85,180 86,179 86,178 87,178 89,177 90,179 90,180 88,181 91,181 94,179 94,182 96,183 95,183 98,184 98,183 98,181 97,180 100,180 100,178 101,178 101,180 104,181 104,180 106,182 107,184 107,185 110,187 109,188 110,190 108,190 107,192 108,192 108,193 109,193 110,196 112,196 116,195 118,194 120,194 122,196 124,196 125,198 127,197 130,199 132,198 133,199 134,200 135,200 135,201 137,202 140,200 141,198 138,198 137,194 138,192 136,190 137,188 136,185 134,184 132,184 129,180 128,179 127,176 125,175 123,172 124,169 124,168 126,166 126,164 127,161 127,159 129,156 129,152 127,155 125,157 123,155 124,152 123,150 126,145 125,144 124,146 123,149 121,150 119,154 118,155 116,153 114,155 112,158 112,160 108,163 105,162 106,159 105,158 105,156 106,154 105,153 105,149 103,149 104,147ZM113,156ZM114,154ZM114,143ZM112,141 112,142 111,143 112,146 108,149 107,148 106,152 106,153 108,151 110,148 112,148 114,147 115,151 117,148 116,146 118,147 118,149 119,150 119,148 117,145 115,145 115,144 113,144 113,142 112,141Z"],["Kallakurichi","M232,127 230,126 228,128 225,127 226,124 225,124 224,124 223,127 221,126 221,125 216,125 215,126 215,127 213,129 210,129 209,129 206,129 205,128 202,129 201,129 200,130 198,131 198,133 197,134 199,135 198,137 196,137 194,137 194,138 192,138 192,139 194,140 197,140 197,144 195,145 194,146 193,147 193,150 194,151 193,154 194,156 196,156 195,154 197,152 199,153 203,151 205,153 205,155 203,156 203,158 203,159 206,160 207,161 205,163 207,163 208,165 210,165 210,166 212,166 213,164 213,162 217,161 218,162 219,161 220,159 223,159 223,160 225,159 224,158 224,157 225,157 228,159 229,160 230,159 232,160 234,158 234,157 236,157 237,155 239,156 240,156 242,157 243,155 245,155 245,154 248,153 250,154 251,154 251,151 251,150 253,148 253,147 252,147 250,146 251,144 253,144 254,143 253,141 252,141 252,139 251,139 249,137 246,135 244,135 241,135 240,134 236,133 234,131 232,132 233,131 231,130 232,127Z"],["Kanniyakumari","M116,415 112,414 113,411 112,409 113,407 115,407 114,406 114,404 112,402 112,401 112,397 109,397 108,396 107,394 107,392 105,390 105,388 101,387 100,387 98,385 93,383 94,385 92,388 91,389 89,388 88,388 90,392 88,393 87,394 85,397 84,399 85,399 85,401 82,402 80,403 80,404 84,407 86,409 89,411 90,412 92,413 95,415 96,417 99,416 105,418 113,420 114,419 114,417 116,415Z"],["Karur","M158,203 154,198 150,198 148,197 145,196 143,198 141,198 140,200 137,202 135,201 135,200 134,200 133,199 132,198 130,199 131,201 130,204 128,205 128,206 129,206 129,211 129,213 131,212 131,213 133,214 134,216 135,215 137,216 137,219 138,219 138,220 137,220 133,219 131,218 131,219 130,219 129,221 131,222 132,221 133,222 133,225 132,226 132,227 133,227 132,230 134,231 135,230 137,231 137,230 140,230 144,230 144,228 146,228 147,224 146,223 143,222 141,223 142,221 145,221 146,220 150,220 153,221 154,218 157,218 157,216 160,216 160,217 158,219 158,220 157,223 157,225 157,227 157,229 158,230 158,232 156,233 156,236 159,236 161,237 164,236 165,235 165,233 165,232 167,224 167,223 167,226 171,225 171,224 174,224 175,226 176,228 177,228 178,226 180,226 181,225 183,226 184,225 186,224 188,222 187,221 188,220 186,219 186,217 188,218 189,216 188,216 188,215 186,213 183,212 182,211 180,212 180,209 175,206 171,206 164,206 161,207 159,205 158,203Z"],["Madurai","M174,255 173,256 170,255 170,256 170,261 169,262 167,262 166,264 165,266 167,265 167,268 165,270 165,271 161,272 157,270 158,268 158,266 157,264 153,263 147,264 147,265 146,265 145,267 143,267 141,269 141,271 140,272 138,272 137,273 136,272 132,273 130,274 129,273 125,276 124,276 124,280 122,280 123,282 122,284 121,283 120,286 118,288 119,291 117,294 114,296 112,300 112,302 110,303 110,304 107,309 108,310 109,309 109,307 111,306 111,304 112,303 113,304 114,303 116,302 117,300 120,299 120,301 122,301 125,299 129,301 130,304 131,303 132,304 135,304 135,303 138,304 139,305 140,304 143,303 144,305 147,304 149,301 152,302 152,301 150,297 151,296 153,296 154,295 152,294 154,293 156,295 157,293 156,292 159,293 158,294 159,294 160,292 158,290 156,291 155,289 157,288 157,287 159,287 161,287 162,288 164,288 164,289 165,290 165,288 164,287 169,287 169,283 171,282 173,282 173,280 174,281 179,280 179,279 179,276 177,275 177,274 179,273 180,272 179,270 181,269 179,269 178,268 175,267 176,266 175,265 176,262 175,259 177,258 177,257 174,257 174,255Z"],["The Nilgiris","M62,159 55,158 49,158 46,158 45,159 41,157 40,154 39,153 37,151 35,153 33,154 31,154 32,156 32,157 28,157 28,159 25,160 25,159 22,161 22,160 20,159 17,161 18,164 18,169 21,168 21,169 24,170 25,169 29,171 31,171 30,172 34,175 38,176 37,177 40,177 40,179 39,180 40,181 38,182 38,183 33,186 33,188 33,190 34,188 37,188 39,189 44,188 46,189 49,187 50,186 52,186 51,184 54,185 55,185 56,184 56,182 58,183 59,181 62,182 63,181 62,178 65,176 66,178 69,176 68,176 70,175 71,173 72,171 74,171 74,170 72,168 71,169 68,168 68,166 69,165 66,164 63,165 63,163 61,161 62,159ZM73,165ZM70,163Z"],["Namakkal","M181,173 179,174 179,172 178,170 177,169 178,167 179,166 181,165 179,163 180,162 179,162 179,159 173,160 170,164 170,162 168,162 169,161 168,160 166,161 166,162 164,163 162,162 161,163 158,163 158,164 155,164 154,162 152,164 152,165 149,165 147,164 144,164 144,169 142,168 142,169 140,170 140,172 139,172 137,173 135,172 135,171 133,171 134,170 133,169 132,170 130,170 130,168 129,168 129,170 126,171 125,170 124,169 123,172 125,175 127,176 128,179 129,180 132,184 134,184 136,185 137,188 136,190 138,192 137,194 138,198 141,198 143,198 145,196 148,197 150,198 154,198 158,203 160,202 160,200 158,200 159,198 162,199 163,199 163,196 164,197 165,198 167,198 170,199 170,201 171,202 173,199 171,197 171,196 171,193 174,193 174,190 176,189 177,188 178,184 179,183 180,180 179,179 180,175 181,173Z"],["Perambalur","M210,166 210,165 208,165 207,166 205,166 205,168 204,168 204,170 206,171 206,172 204,175 201,171 200,170 197,170 196,171 194,172 194,176 196,175 194,177 194,178 192,179 194,179 195,180 195,179 200,180 200,182 201,182 199,183 197,187 198,188 197,189 195,189 194,191 195,191 197,196 197,198 198,199 199,198 200,198 200,195 202,195 205,195 205,198 207,198 208,197 210,197 210,196 211,196 214,197 217,197 219,198 219,199 221,197 223,197 224,195 223,194 223,192 224,192 225,190 224,188 226,189 226,186 228,185 227,183 227,182 229,182 229,181 228,180 229,179 231,178 230,176 231,175 230,175 227,174 226,174 223,174 221,174 219,173 216,173 213,169 212,168 210,166Z"],["Ramanathapuram","M227,289 225,288 224,289 222,288 222,286 220,285 218,282 216,282 216,283 215,284 214,283 213,283 211,284 212,285 210,287 209,290 209,292 210,293 211,293 211,295 210,296 209,295 208,296 206,296 205,297 205,295 206,295 206,293 204,294 203,293 200,294 200,295 200,299 203,298 204,300 204,302 203,303 204,305 206,306 206,307 202,308 199,308 196,307 196,308 197,309 194,311 194,313 191,312 191,310 190,310 188,309 184,309 182,307 183,306 181,306 180,304 179,306 177,306 176,308 175,307 174,309 173,311 174,312 173,314 171,314 170,315 170,317 168,317 168,319 166,318 162,318 162,321 164,321 164,323 165,324 165,323 167,323 168,323 169,326 168,326 168,328 170,327 170,325 172,325 173,326 172,329 170,331 167,330 166,332 166,337 168,336 167,338 166,341 169,342 172,343 174,345 177,343 180,342 185,341 188,342 190,341 194,340 193,338 195,337 198,338 199,336 201,336 205,334 209,333 211,333 214,332 217,331 224,332 226,332 230,331 234,331 235,332 237,332 240,333 244,335 250,338 243,333 242,331 243,329 242,327 240,328 239,330 235,330 234,331 231,330 224,330 222,328 218,325 214,321 212,317 212,315 213,315 214,308 214,306 216,305 218,301 222,295 223,294 225,291 227,289ZM182,345ZM185,344ZM188,343ZM255,343ZM255,342ZM254,342ZM254,342ZM254,341ZM253,341ZM252,341ZM252,341ZM252,340ZM251,340ZM197,340ZM199,340ZM201,340ZM252,340ZM197,340ZM206,339ZM206,339ZM197,338ZM212,338ZM214,338ZM217,338ZM225,337ZM229,336ZM228,335ZM236,333ZM234,333 232,333 233,334 234,333Z"],["Ranipet","M277,54 276,51 274,52 273,51 273,48 270,48 273,47 273,43 270,44 270,41 268,42 268,40 267,40 266,42 265,43 265,45 262,45 262,46 261,46 261,45 254,45 254,48 252,49 251,45 250,44 248,48 250,48 248,50 243,51 243,50 241,49 240,48 239,49 241,52 240,53 238,57 238,59 236,59 235,59 234,60 233,62 234,63 233,64 232,69 234,71 238,69 238,71 240,72 240,73 241,74 244,75 244,78 245,78 247,75 248,76 247,77 247,79 245,80 245,81 245,82 247,83 249,81 252,80 253,76 254,75 252,75 253,72 254,70 252,70 252,67 254,67 254,65 256,65 256,66 258,66 260,66 260,64 260,63 267,61 267,59 270,57 272,57 275,54 277,54Z"],["Salem","M192,139 190,141 189,143 185,144 181,143 178,141 178,140 178,139 176,138 175,139 174,142 172,145 170,146 169,146 170,144 172,142 172,140 173,138 172,137 172,136 168,138 170,137 170,135 169,135 166,137 166,135 165,134 163,131 155,132 151,134 149,134 148,135 147,135 144,137 140,137 136,136 135,137 132,136 129,136 127,134 123,134 122,133 120,133 115,134 114,134 112,134 109,134 108,137 107,137 107,141 106,145 104,147 103,149 105,149 105,153 106,154 105,156 105,158 106,159 105,162 108,163 112,160 112,158 114,155 116,153 118,155 119,154 121,150 123,149 124,146 125,144 126,145 123,150 124,152 123,155 125,157 127,155 129,152 129,156 127,159 127,161 126,164 126,166 124,168 124,169 125,170 126,171 129,170 129,168 130,168 130,170 132,170 133,169 134,170 133,171 135,171 135,172 137,173 139,172 140,172 140,170 142,169 142,168 144,169 144,164 147,164 149,165 152,165 152,164 154,162 155,164 158,164 158,163 161,163 162,162 164,163 166,162 166,161 168,160 169,161 168,162 170,162 170,164 173,160 179,159 179,162 180,162 179,163 181,165 179,166 178,167 177,169 178,170 179,172 179,174 181,173 183,174 184,176 186,177 187,180 188,180 190,178 193,178 194,176 194,172 196,171 197,170 200,170 201,171 204,175 206,172 206,171 204,170 204,168 205,168 205,166 207,166 208,165 207,163 205,163 207,161 206,160 203,159 203,158 203,156 205,155 205,153 203,151 199,153 197,152 195,154 196,156 194,156 193,154 194,151 193,150 193,147 194,146 195,145 197,144 197,140 194,140 192,139Z"],["Sivaganga","M183,250 183,249 179,247 178,249 179,250 178,251 175,251 176,252 175,254 174,255 174,257 177,257 177,258 175,259 176,262 175,265 176,266 175,267 178,268 179,269 181,269 179,270 180,272 179,273 177,274 177,275 179,276 179,279 179,280 174,281 173,280 173,282 171,282 169,283 169,287 164,287 165,288 165,290 164,289 164,288 162,288 161,287 159,287 157,287 157,288 155,289 156,291 158,290 160,292 159,294 158,294 159,293 156,292 157,293 156,295 156,296 158,295 159,296 161,294 163,295 166,297 166,301 168,301 168,300 169,298 170,298 169,299 171,301 171,303 173,303 175,304 174,305 175,306 176,306 177,306 179,306 180,304 181,306 183,306 182,307 184,309 188,309 190,310 191,310 191,312 194,313 194,311 197,309 196,308 196,307 199,308 202,308 206,307 206,306 204,305 203,303 204,302 204,300 203,298 200,299 200,295 200,294 203,293 204,294 206,293 206,295 205,295 205,297 206,296 208,296 209,295 210,296 211,295 211,293 210,293 209,292 209,290 210,287 212,285 211,284 213,283 214,283 215,284 216,283 216,282 218,282 219,280 220,279 219,278 215,277 213,274 215,273 214,272 216,270 217,271 218,271 217,268 216,269 215,269 213,268 213,267 212,266 210,266 209,268 207,267 205,265 206,263 205,262 202,263 202,265 199,266 198,265 196,267 195,266 195,265 195,262 193,261 193,260 194,259 192,258 191,257 188,256 188,258 186,259 185,259 184,261 184,263 182,263 181,262 182,260 181,259 179,259 179,258 183,258 184,253 182,251 183,250Z"],["Theni","M125,276 125,271 124,270 122,268 122,267 123,267 125,268 126,266 125,265 124,263 125,262 124,263 122,263 119,262 117,262 116,263 114,264 114,263 113,263 113,264 110,266 109,266 107,267 107,268 105,268 102,265 100,267 99,266 98,267 97,267 97,268 95,267 92,268 91,268 88,269 88,271 90,273 92,275 91,277 93,279 93,280 90,282 90,284 89,285 89,288 90,288 89,289 89,291 91,292 89,293 90,295 89,297 88,298 88,300 86,303 85,306 87,306 90,308 93,309 95,307 97,307 97,309 98,309 99,307 99,309 99,310 100,311 100,312 101,313 102,313 104,311 106,311 108,311 108,310 107,309 110,304 110,303 112,302 112,300 114,296 117,294 119,291 118,288 120,286 121,283 122,284 123,282 122,280 124,280 124,276 125,276Z"],["Tenkasi","M98,320 98,322 98,324 97,327 95,327 95,329 94,329 94,331 93,334 94,335 93,337 91,337 92,338 93,340 91,342 89,344 87,348 85,348 84,350 85,352 86,352 86,354 87,355 87,357 89,357 90,359 90,360 92,360 95,360 96,361 101,361 101,363 103,363 104,367 106,369 107,368 107,365 110,366 111,368 112,367 115,367 115,365 116,364 116,361 114,361 115,359 116,358 116,356 118,356 119,355 121,355 121,356 123,357 124,357 123,355 122,352 123,352 124,354 126,354 126,353 126,351 123,352 124,349 125,348 124,346 127,346 127,344 126,344 124,344 122,343 122,341 124,341 123,340 125,339 125,338 127,337 127,335 127,332 127,331 125,330 121,330 119,330 116,328 116,326 115,326 114,324 112,324 111,327 110,327 105,325 106,324 104,322 102,322 98,320Z"],["Thiruvarur","M274,204 272,204 270,202 266,203 265,204 265,205 261,205 259,206 257,206 257,207 255,208 254,209 256,211 255,212 254,213 252,213 247,211 245,211 243,209 240,208 239,209 240,210 239,212 239,213 241,214 241,215 243,217 246,218 246,219 245,219 244,221 245,222 244,223 241,222 241,223 241,225 242,227 242,229 244,229 245,230 244,231 245,233 244,234 245,235 248,235 248,237 252,236 252,237 250,238 251,239 253,240 252,241 254,241 253,245 252,245 254,248 253,248 253,250 255,249 256,250 255,254 257,254 259,253 258,255 262,255 271,257 271,256 268,254 266,252 266,249 265,248 265,245 269,244 268,242 270,242 269,240 270,240 272,238 271,237 270,237 268,236 267,236 268,234 267,232 268,232 268,231 267,230 268,229 268,226 268,225 269,224 270,222 270,220 272,219 272,216 269,216 269,217 267,217 267,218 265,217 267,216 267,212 269,209 270,209 271,210 272,209 273,207 272,207 272,206 275,206 274,204ZM275,211ZM275,211Z"],["Tiruchirappalli","M194,176 193,178 190,178 188,180 187,180 186,177 184,176 183,174 181,173 180,175 179,179 180,180 179,183 178,184 177,188 176,189 174,190 174,193 171,193 171,196 171,197 173,199 171,202 170,201 170,199 167,198 165,198 164,197 163,196 163,199 162,199 159,198 158,200 160,200 160,202 158,203 159,205 161,207 164,206 171,206 175,206 180,209 180,212 182,211 183,212 186,213 188,215 188,216 189,216 188,218 186,217 186,219 188,220 187,221 188,222 186,224 184,225 183,226 181,225 180,226 178,226 177,228 176,228 175,226 174,224 171,224 171,225 167,226 167,223 167,224 165,232 165,233 165,235 164,236 161,237 159,240 160,240 161,242 162,243 163,243 167,244 169,245 168,247 167,248 166,250 168,251 169,252 171,254 170,255 173,256 174,255 175,254 176,252 175,251 178,251 179,250 178,249 179,247 183,249 183,250 184,250 185,248 184,247 184,245 187,246 188,245 189,245 189,242 188,241 188,239 186,239 185,238 185,240 184,242 182,242 182,240 181,238 180,237 180,235 179,233 180,232 181,230 184,231 184,228 186,228 186,227 187,227 187,229 189,229 190,227 191,227 192,225 194,225 194,229 195,228 196,228 197,226 196,223 200,225 201,227 200,227 200,230 201,229 204,229 205,227 205,228 206,226 210,227 210,225 209,224 209,221 210,220 209,219 209,218 209,216 206,217 203,216 208,215 213,213 215,212 216,211 217,212 219,211 219,209 218,209 217,208 215,207 215,205 218,206 218,203 220,203 219,199 219,198 217,197 214,197 211,196 210,196 210,197 208,197 207,198 205,198 205,195 202,195 200,195 200,198 199,198 198,199 197,198 197,196 195,191 194,191 195,189 197,189 198,188 197,187 199,183 201,182 200,182 200,180 195,179 195,180 194,179 192,179 194,178 194,177 196,175 194,176Z"],["Tirunelveli","M124,357 123,357 121,356 121,355 119,355 118,356 116,356 116,358 115,359 114,361 116,361 116,364 115,365 115,367 112,367 111,368 110,366 107,365 107,368 106,369 104,367 103,363 101,363 101,361 96,361 95,360 92,360 92,363 91,366 90,366 90,367 88,369 87,370 86,370 86,372 88,375 88,376 89,377 91,379 91,381 93,383 98,385 100,387 101,387 105,388 105,390 107,392 107,394 108,396 109,397 112,397 112,401 112,402 114,404 114,406 115,407 113,407 112,409 113,411 112,414 116,415 121,414 125,413 127,412 130,411 130,409 132,407 138,405 139,404 143,402 144,401 140,401 138,402 138,400 136,400 135,397 136,397 135,394 134,394 134,390 133,389 133,388 132,387 133,385 132,383 130,382 130,380 132,380 133,379 132,377 133,375 132,375 133,372 133,368 134,368 135,366 134,364 133,364 132,361 129,360 128,357 124,357Z"],["Tiruppur","M130,199 127,197 125,198 124,196 122,196 120,194 118,194 116,195 112,196 110,196 109,193 108,193 108,192 107,192 108,190 110,190 109,188 110,187 107,185 107,184 106,182 104,180 104,181 101,180 101,178 100,178 100,180 97,180 98,181 98,183 98,184 95,183 96,183 94,182 94,179 91,181 88,181 90,180 90,179 89,177 87,178 86,178 86,179 85,180 84,179 84,181 82,181 82,182 83,183 85,183 85,186 84,188 85,189 85,191 86,191 86,193 87,192 88,193 89,194 91,193 92,195 90,196 85,199 86,200 86,203 84,204 85,206 86,209 88,209 88,211 91,211 92,213 94,215 95,217 93,218 94,219 92,220 90,220 88,219 89,218 85,219 85,220 83,222 83,224 83,228 84,229 86,230 85,234 84,234 80,234 78,237 79,240 77,242 78,243 76,246 79,250 80,252 79,253 80,254 82,254 86,251 90,251 90,254 92,258 92,260 94,260 95,259 97,257 98,258 98,255 97,254 98,251 96,251 96,248 98,244 99,245 101,244 101,241 102,241 103,239 101,239 100,237 101,233 103,231 106,231 108,229 110,230 111,232 113,232 113,230 114,229 116,227 120,228 121,228 122,225 124,223 125,227 124,228 126,231 127,230 128,228 130,227 132,227 132,226 133,225 133,222 132,221 131,222 129,221 130,219 131,219 131,218 133,219 137,220 138,220 138,219 137,219 137,216 135,215 134,216 133,214 131,213 131,212 129,213 129,211 129,206 128,206 128,205 130,204 131,201 130,199Z"],["Tirupathur","M209,83 207,82 205,82 207,80 207,79 209,79 208,78 208,76 208,75 208,73 210,72 211,70 209,68 210,66 212,66 213,62 208,65 205,66 203,67 201,69 200,68 199,65 198,66 194,65 190,67 190,69 189,72 187,73 187,75 187,78 185,78 184,76 183,76 183,79 181,80 180,80 180,83 176,83 176,85 177,87 176,89 177,92 176,93 179,96 179,98 178,100 179,101 182,101 182,99 187,101 189,103 191,103 191,104 189,107 191,107 191,108 190,110 192,110 193,109 193,110 195,110 197,108 199,103 199,102 201,101 202,98 201,97 203,95 203,94 204,92 206,90 206,88 208,84 209,83ZM183,76Z"],["Thiruvallur","M316,38 317,35 317,32 316,25 316,23 314,19 312,15 311,14 310,21 308,20 303,19 303,18 300,18 300,19 298,19 298,17 298,16 298,15 296,16 294,15 292,15 292,17 293,16 294,17 296,18 295,19 293,19 293,20 291,20 290,21 290,24 288,24 288,26 289,26 289,27 287,29 286,29 285,30 282,31 282,32 278,32 277,34 275,32 274,34 272,35 275,36 277,38 277,39 275,39 274,40 273,38 271,39 270,39 271,38 271,37 270,38 269,36 270,36 268,33 268,35 267,34 264,35 262,34 262,36 261,36 260,35 258,35 258,33 259,32 258,30 255,30 252,30 251,30 251,31 248,31 247,32 247,33 249,33 250,34 251,33 251,35 249,36 250,38 252,38 252,39 251,39 251,41 247,42 245,43 246,46 245,47 244,46 241,48 240,47 242,46 240,46 240,48 241,49 243,50 243,51 248,50 250,48 248,48 250,44 251,45 252,49 254,48 254,45 261,45 261,46 262,46 262,45 265,45 265,43 266,42 267,40 268,40 268,42 270,41 270,44 273,43 273,47 270,48 273,48 273,51 274,52 276,51 277,54 279,53 280,56 279,56 279,58 281,59 284,59 286,57 284,56 285,55 287,56 288,55 285,54 285,52 286,53 290,53 290,52 291,53 292,52 294,52 294,54 296,54 297,53 298,54 298,53 300,52 301,53 302,52 303,51 303,53 304,52 304,49 303,49 302,48 303,45 304,45 306,44 307,42 308,43 308,41 312,40 312,39 314,40 316,38ZM281,32Z"],["Tiruvannamalai","M260,66 258,66 256,66 256,65 254,65 254,67 252,67 252,70 254,70 253,72 252,75 254,75 253,76 252,80 249,81 247,83 245,82 245,81 245,80 247,79 247,77 248,76 247,75 245,78 244,78 244,75 241,74 240,73 240,72 238,71 238,69 234,71 235,73 234,75 232,74 231,73 231,74 228,73 224,74 223,76 222,77 220,81 221,78 219,77 217,80 215,79 214,80 211,78 209,83 208,84 206,88 206,90 204,92 203,94 203,95 201,97 202,98 201,101 199,102 199,103 197,108 195,110 193,110 194,112 196,113 195,115 193,116 193,115 192,116 193,118 192,120 193,120 194,121 194,122 200,120 199,123 199,124 197,127 197,130 198,131 200,130 201,129 202,129 205,128 206,129 209,129 210,129 213,129 215,127 215,126 216,125 221,125 221,126 223,127 224,124 225,124 226,124 225,127 228,128 230,126 232,127 234,124 236,125 237,124 238,124 239,122 239,120 238,120 236,118 234,117 235,115 236,116 235,114 235,113 237,112 237,111 237,109 238,109 239,107 240,106 238,106 236,106 236,105 233,104 236,104 236,102 237,102 237,100 236,100 236,97 239,96 242,97 243,96 245,97 248,97 249,99 251,99 252,102 253,102 255,102 255,104 257,103 258,102 260,103 263,104 263,102 265,102 264,103 266,104 267,102 268,100 270,100 269,98 271,99 271,97 273,98 273,96 274,96 274,94 272,93 274,92 273,90 271,89 271,88 271,87 272,86 270,85 268,86 266,85 266,83 265,83 266,80 268,80 270,80 273,78 273,76 272,76 273,75 272,74 271,73 271,72 268,71 267,73 266,72 265,71 266,69 262,68 260,66Z"],["Tuticorin","M167,330 165,330 163,330 161,329 161,327 159,326 158,324 157,324 154,325 151,325 150,325 148,327 150,329 147,329 147,331 145,332 145,333 143,333 143,334 141,335 140,337 137,336 137,333 133,334 132,333 131,331 129,331 131,332 130,334 129,334 128,332 127,332 127,335 127,337 125,338 125,339 123,340 124,341 122,341 122,343 124,344 126,344 127,344 127,346 124,346 125,348 124,349 123,352 126,351 126,353 126,354 124,354 123,352 122,352 123,355 124,357 128,357 129,360 132,361 133,364 134,364 135,366 134,368 133,368 133,372 132,375 133,375 132,377 133,379 132,380 130,380 130,382 132,383 133,385 132,387 133,388 133,389 134,390 134,394 135,394 136,397 135,397 136,400 138,400 138,402 140,401 144,401 147,399 151,398 150,397 151,394 153,391 156,389 155,387 156,382 155,380 155,376 156,374 157,373 158,371 160,370 160,369 158,368 158,361 160,357 162,354 166,351 171,347 174,345 172,343 169,342 166,341 167,338 168,336 166,337 166,332 167,330ZM161,363ZM162,361ZM166,356ZM164,355Z"],["Vellore","M240,46 239,44 237,45 237,43 234,44 236,45 236,48 232,49 233,50 232,52 233,52 233,53 231,54 229,53 227,53 225,54 224,52 222,51 222,50 219,49 216,50 213,50 212,52 214,52 215,53 211,53 211,48 210,48 208,50 205,49 204,51 201,51 198,50 197,54 194,53 194,54 191,56 193,58 194,61 192,61 190,67 194,65 198,66 199,65 200,68 201,69 203,67 205,66 208,65 213,62 212,66 210,66 209,68 211,70 210,72 208,73 208,75 208,76 208,78 209,79 207,79 207,80 205,82 207,82 209,83 211,78 214,80 215,79 217,80 219,77 221,78 220,81 222,77 223,76 224,74 228,73 231,74 231,73 232,74 234,75 235,73 234,71 232,69 233,64 234,63 233,62 234,60 235,59 236,59 238,59 238,57 240,53 241,52 239,49 240,48 240,46ZM184,76 183,76 184,76Z"],["Villupuram","M266,104 264,103 265,102 263,102 263,104 260,103 258,102 257,103 255,104 255,102 253,102 252,102 251,99 249,99 248,97 245,97 243,96 242,97 239,96 236,97 236,100 237,100 237,102 236,102 236,104 233,104 236,105 236,106 238,106 240,106 239,107 238,109 237,109 237,111 237,112 235,113 235,114 236,116 235,115 234,117 236,118 238,120 239,120 239,122 238,124 237,124 236,125 234,124 232,127 231,130 233,131 232,132 234,131 236,133 240,134 241,135 244,135 246,135 249,137 251,139 252,139 256,140 258,140 260,141 262,141 266,144 268,144 269,143 269,142 270,142 269,138 268,138 270,137 270,135 270,137 272,138 273,137 271,134 269,133 271,132 272,130 273,129 275,129 275,130 272,132 273,132 274,135 275,135 276,132 278,133 278,131 280,133 282,129 280,129 281,126 283,126 283,125 287,119 293,111 289,113 288,112 286,111 286,112 285,113 283,112 281,109 279,106 277,105 276,104 273,105 271,105 268,106 266,104Z"],["Virudhunagar","M156,295 154,293 152,294 154,295 153,296 151,296 150,297 152,301 152,302 149,301 147,304 144,305 143,303 140,304 139,305 138,304 135,303 135,304 132,304 131,303 130,304 129,301 125,299 122,301 120,301 120,299 117,300 116,302 114,303 113,304 112,303 111,304 111,306 109,307 109,309 108,310 108,311 106,311 104,311 102,313 103,314 102,315 102,316 102,318 100,317 98,320 102,322 104,322 106,324 105,325 110,327 111,327 112,324 114,324 115,326 116,326 116,328 119,330 121,330 125,330 127,331 127,332 128,332 129,334 130,334 131,332 129,331 131,331 132,333 133,334 137,333 137,336 140,337 141,335 143,334 143,333 145,333 145,332 147,331 147,329 150,329 148,327 150,325 151,325 154,325 157,324 158,324 159,326 161,327 161,329 163,330 165,330 167,330 170,331 172,329 173,326 172,325 170,325 170,327 168,328 168,326 169,326 168,323 167,323 165,323 165,324 164,323 164,321 162,321 162,318 166,318 168,319 168,317 170,317 170,315 171,314 173,314 174,312 173,311 174,309 175,307 176,308 177,306 176,306 175,306 174,305 175,304 173,303 171,303 171,301 169,299 170,298 169,298 168,300 168,301 166,301 166,297 163,295 161,294 159,296 158,295 156,296 156,295Z"],["Krishnagiri","M176,83 173,83 171,81 168,80 166,77 164,78 163,79 161,79 161,77 163,77 164,76 163,73 159,72 158,73 156,72 155,70 153,69 152,68 148,66 147,68 146,68 147,70 145,70 145,68 143,68 143,67 142,66 142,69 140,67 140,66 142,65 141,64 139,64 138,65 134,65 131,68 132,68 131,71 130,73 131,74 129,75 130,76 129,78 127,78 127,80 125,79 124,81 123,81 122,79 121,79 117,80 117,81 117,83 116,84 116,86 115,87 116,91 118,91 118,92 116,94 117,94 119,93 119,94 119,96 118,101 118,103 115,105 114,107 113,108 112,108 111,109 110,109 108,109 107,111 108,113 107,114 109,115 111,115 113,114 114,115 117,114 119,115 121,115 124,116 126,116 127,118 129,117 131,119 131,117 132,115 132,113 135,110 136,111 137,107 136,105 137,105 141,105 142,105 143,104 142,102 144,100 143,98 142,96 141,97 140,96 141,95 140,93 139,93 139,92 140,92 142,91 143,94 144,93 147,92 147,94 148,96 149,94 152,95 152,96 153,97 154,96 156,98 155,100 156,102 158,103 159,104 161,105 163,104 164,105 163,106 163,107 165,108 166,110 168,109 170,110 172,111 172,113 175,113 175,114 173,115 174,116 176,115 179,115 180,117 180,118 182,119 184,116 187,116 188,115 189,117 191,116 192,116 193,115 193,116 195,115 196,113 194,112 193,110 193,109 192,110 190,110 191,108 191,107 189,107 191,104 191,103 189,103 187,101 182,99 182,101 179,101 178,100 179,98 179,96 176,93 177,92 176,89 177,87 176,85 176,83Z"],["Nagapattinam","M272,209 271,210 270,209 269,209 267,212 267,216 265,217 267,218 267,217 269,217 269,216 272,216 272,219 270,220 270,222 269,224 268,225 268,226 268,229 267,230 268,231 268,232 267,232 268,234 267,236 268,236 270,237 271,237 272,238 270,240 269,240 270,242 268,242 269,244 265,245 265,248 266,249 266,252 268,254 271,256 271,257 276,257 276,256 274,255 274,254 276,256 276,257 282,257 283,256 283,254 282,249 282,235 281,232 281,216 280,216 279,215 278,214 279,214 277,212 277,210 274,211 275,210 273,210 272,209Z"],["Mayiladuthurai","M274,204 274,203 276,204 277,205 278,204 280,203 281,205 282,196 281,188 280,181 281,178 279,175 278,172 278,175 277,176 275,175 274,177 273,178 269,180 267,181 266,183 266,185 264,185 263,187 260,188 257,190 259,192 260,191 261,193 259,195 258,196 259,198 256,200 256,201 258,202 258,203 259,203 256,204 257,206 259,206 261,205 265,205 265,204 266,203 270,202 272,204 274,204Z"],["Kanchipuram","M298,54 297,53 296,54 294,54 294,52 292,52 291,53 290,52 290,53 286,53 285,52 285,54 288,55 287,56 285,55 284,56 286,57 284,59 281,59 279,58 279,56 280,56 279,53 277,54 275,54 272,57 270,57 267,59 267,61 260,63 260,64 260,66 262,68 266,69 265,71 266,72 267,73 268,71 271,72 271,73 272,74 273,75 272,76 273,76 273,78 270,80 268,80 266,80 265,83 266,83 266,85 268,86 270,85 272,86 271,87 271,88 271,89 273,90 275,89 277,87 279,88 278,83 279,84 281,83 283,83 284,82 287,82 286,79 287,78 289,78 288,75 286,74 283,73 283,72 285,71 285,70 287,71 289,71 289,70 289,68 291,70 294,69 296,67 296,66 296,64 297,62 298,61 300,59 297,58 297,59 295,58 297,57 296,55 298,54ZM312,57 310,57 308,58 307,57 307,55 306,54 303,54 304,55 304,57 306,58 307,59 307,62 308,62 307,65 308,66 310,66 311,60 312,57Z"],["Thanjavur","M257,206 256,204 259,203 258,203 258,202 256,201 256,200 259,198 258,196 259,195 261,193 260,191 259,192 257,190 256,190 252,192 250,195 249,197 248,199 244,200 242,202 240,202 238,205 235,207 234,207 232,208 229,208 227,209 225,209 223,212 219,211 217,212 216,211 215,212 213,213 208,215 203,216 206,217 209,216 209,218 209,219 210,220 209,221 209,224 210,225 213,228 214,227 216,229 217,228 218,227 218,226 219,224 221,225 220,227 223,227 224,228 224,230 226,231 227,232 228,230 229,233 229,234 232,234 233,235 232,238 230,238 228,241 231,242 233,243 232,244 229,244 229,246 230,248 230,249 230,252 228,253 229,254 228,256 228,257 228,259 227,260 230,260 230,262 232,262 230,263 231,264 230,266 233,266 234,267 235,267 236,266 237,263 238,263 239,262 238,260 241,258 243,256 245,256 247,254 255,254 256,250 255,249 253,250 253,248 254,248 252,245 253,245 254,241 252,241 253,240 251,239 250,238 252,237 252,236 248,237 248,235 245,235 244,234 245,233 244,231 245,230 244,229 242,229 242,227 241,225 241,223 241,222 244,223 245,222 244,221 245,219 246,219 246,218 243,217 241,215 241,214 239,213 239,212 240,210 239,209 240,208 243,209 245,211 247,211 252,213 254,213 255,212 256,211 254,209 255,208 257,207 257,206ZM230,244ZM231,244ZM231,244ZM231,243ZM232,243ZM232,243ZM230,243ZM230,243ZM232,243ZM232,243ZM231,243ZM232,243ZM231,242ZM229,240ZM229,240ZM229,240ZM230,239ZM230,239ZM230,239ZM230,238ZM231,237ZM232,236Z"],["Pudukkottai","M210,225 210,227 206,226 205,228 205,227 204,229 201,229 200,230 200,227 201,227 200,225 196,223 197,226 196,228 195,228 194,229 194,225 192,225 191,227 190,227 189,229 187,229 187,227 186,227 186,228 184,228 184,231 181,230 180,232 179,233 180,235 180,237 181,238 182,240 182,242 184,242 185,240 185,238 186,239 188,239 188,241 189,242 189,245 188,245 187,246 184,245 184,247 185,248 184,250 183,250 182,251 184,253 183,258 179,258 179,259 181,259 182,260 181,262 182,263 184,263 184,261 185,259 186,259 188,258 188,256 191,257 192,258 194,259 193,260 193,261 195,262 195,265 195,266 196,267 198,265 199,266 202,265 202,263 205,262 206,263 205,265 207,267 209,268 210,266 212,266 213,267 213,268 215,269 216,269 217,268 218,271 217,271 216,270 214,272 215,273 213,274 215,277 219,278 220,279 219,280 218,282 220,285 222,286 222,288 224,289 225,288 227,289 228,288 228,287 230,283 233,280 237,275 238,275 237,273 235,270 236,268 235,267 234,267 233,266 230,266 231,264 230,263 232,262 230,262 230,260 227,260 228,259 228,257 228,256 229,254 228,253 230,252 230,249 230,248 229,246 229,244 232,244 233,243 231,242 228,241 230,238 232,238 233,235 232,234 229,234 229,233 228,230 227,232 226,231 224,230 224,228 223,227 220,227 221,225 219,224 218,226 218,227 217,228 216,229 214,227 213,228 210,225ZM188,225 187,225 188,227 188,226 188,225Z"]],"land":[[-78,-157.5,-75],[-78,-47.5,-47.5],[-78,-32.5,162.5],[-75.5,-145,-145],[-75.5,-142.5,-67.5],[-75.5,-17.5,162.5],[-73,-102.5,-100],[-73,-67.5,-62.5],[-73,-12.5,170],[-70.5,-70,-70],[-70.5,-67.5,-62.5],[-70.5,7.5,10],[-70.5,12.5,20],[-70.5,25,67.5],[-70.5,75,160],[-68,47.5,60],[-68,62.5,67.5],[-68,82.5,145],[-53,-72.5,-72.5],[-53,-70,-70],[-50.5,-75,-70],[-48,-75,-67.5],[-45.5,-72.5,-67.5],[-45.5,167.5,170],[-43,-72.5,-65],[-43,147.5,147.5],[-43,172.5,172.5],[-40.5,-72.5,-62.5],[-38,-72.5,-60],[-38,142.5,142.5],[-38,147.5,147.5],[-38,175,177.5],[-35.5,-72.5,-57.5],[-35.5,140,150],[-33,-70,-55],[-33,20,27.5],[-33,117.5,122.5],[-33,135,137.5],[-33,140,150],[-30.5,-70,-52.5],[-30.5,17.5,30],[-30.5,117.5,152.5],[-28,-70,-50],[-28,17.5,32.5],[-28,115,152.5],[-25.5,-70,-50],[-25.5,15,32.5],[-25.5,115,152.5],[-23,-70,-45],[-23,15,35],[-23,45,47.5],[-23,115,150],[-20.5,-70,-42.5],[-20.5,15,32.5],[-20.5,45,47.5],[-20.5,120,147.5],[-20.5,165,165],[-18,-70,-40],[-18,12.5,35],[-18,45,47.5],[-18,122.5,145],[-18,177.5,177.5],[-15.5,-72.5,-40],[-15.5,12.5,40],[-15.5,47.5,47.5],[-15.5,50,50],[-15.5,125,135],[-15.5,142.5,145],[-13,-75,-40],[-13,15,40],[-13,132.5,135],[-13,142.5,142.5],[-10.5,-77.5,-37.5],[-10.5,15,40],[-10.5,150,150],[-8,-77.5,-35],[-8,15,37.5],[-8,112.5,112.5],[-8,140,142.5],[-8,147.5,147.5],[-5.5,-80,-37.5],[-5.5,12.5,37.5],[-5.5,105,105],[-5.5,120,120],[-5.5,122.5,122.5],[-5.5,140,145],[-5.5,150,150],[-3,-80,-40],[-3,12.5,40],[-3,102.5,105],[-3,112.5,115],[-3,120,120],[-3,130,130],[-3,132.5,132.5],[-3,137.5,140],[-0.5,-80,-50],[-0.5,10,40],[-0.5,100,102.5],[-0.5,110,117.5],[-0.5,120,120],[-0.5,132.5,132.5],[2,-77.5,-52.5],[2,10,45],[2,100,100],[2,112.5,117.5],[4.5,-75,-52.5],[4.5,-7.5,-7.5],[4.5,7.5,7.5],[4.5,10,47.5],[4.5,97.5,97.5],[4.5,102.5,102.5],[4.5,115,117.5],[7,-77.5,-60],[7,-10,47.5],[7,80,80],[7,100,100],[7,125,125],[9.5,-82.5,-82.5],[9.5,-75,-72.5],[9.5,-70,-62.5],[9.5,-12.5,50],[9.5,77.5,77.5],[9.5,105,105],[12,-85,-85],[12,-70,-70],[12,-15,42.5],[12,77.5,77.5],[12,105,107.5],[12,125,125],[14.5,-90,-85],[14.5,-15,40],[14.5,45,47.5],[14.5,75,80],[14.5,100,107.5],[17,-100,-90],[17,-15,37.5],[17,42.5,52.5],[17,75,80],[17,95,105],[19.5,-155,-155],[19.5,-105,-97.5],[19.5,-90,-87.5],[19.5,-72.5,-70],[19.5,-15,35],[19.5,42.5,57.5],[19.5,75,85],[19.5,95,105],[19.5,110,110],[22,-105,-100],[22,-80,-80],[22,-15,35],[22,40,57.5],[22,70,87.5],[22,90,90],[22,92.5,112.5],[24.5,-107.5,-100],[24.5,-15,35],[24.5,37.5,50],[24.5,55,55],[24.5,67.5,117.5],[27,-112.5,-112.5],[27,-110,-97.5],[27,-12.5,32.5],[27,37.5,47.5],[27,55,55],[27,57.5,120],[29.5,-115,-115],[29.5,-110,-95],[29.5,-90,-90],[29.5,-82.5,-82.5],[29.5,-7.5,30],[29.5,35,47.5],[29.5,52.5,120],[32,-115,-82.5],[32,-7.5,15],[32,20,22.5],[32,35,120],[34.5,-120,-77.5],[34.5,-5,10],[34.5,37.5,117.5],[34.5,132.5,132.5],[37,-120,-77.5],[37,-5,-2.5],[37,7.5,7.5],[37,10,10],[37,15,15],[37,22.5,22.5],[37,27.5,50],[37,55,120],[37,127.5,127.5],[37,140,140],[39.5,-122.5,-75],[39.5,-7.5,-2.5],[39.5,22.5,22.5],[39.5,27.5,47.5],[39.5,55,117.5],[39.5,122.5,122.5],[39.5,127.5,127.5],[42,-122.5,-72.5],[42,-70,-70],[42,-7.5,2.5],[42,12.5,15],[42,20,27.5],[42,35,35],[42,42.5,47.5],[42,52.5,52.5],[42,55,130],[42,140,140],[44.5,-122.5,-70],[44.5,-65,-65],[44.5,0,10],[44.5,17.5,27.5],[44.5,40,45],[44.5,52.5,135],[44.5,142.5,142.5],[47,-122.5,-72.5],[47,-70,-65],[47,0,35],[47,40,50],[47,52.5,137.5],[47,142.5,142.5],[49.5,-125,-125],[49.5,-122.5,-67.5],[49.5,-62.5,-62.5],[49.5,-57.5,-57.5],[49.5,0,140],[49.5,142.5,142.5],[52,-127.5,-82.5],[52,-77.5,-57.5],[52,-5,0],[52,5,140],[52,142.5,142.5],[52,157.5,157.5],[54.5,-130,-82.5],[54.5,-77.5,-57.5],[54.5,-7.5,-7.5],[54.5,-2.5,-2.5],[54.5,10,10],[54.5,17.5,17.5],[54.5,20,135],[54.5,157.5,160],[57,-157.5,-157.5],[57,-132.5,-90],[57,-75,-62.5],[57,-5,-2.5],[57,10,10],[57,12.5,15],[57,22.5,137.5],[57,157.5,162.5],[59.5,-160,-155],[59.5,-137.5,-95],[59.5,-77.5,-70],[59.5,-65,-65],[59.5,7.5,17.5],[59.5,25,25],[59.5,30,147.5],[59.5,152.5,152.5],[59.5,162.5,162.5],[62,-165,-95],[62,-80,-80],[62,-77.5,-75],[62,-47.5,-42.5],[62,7.5,15],[62,22.5,162.5],[62,165,175],[64.5,-165,-165],[64.5,-160,-90],[64.5,-85,-82.5],[64.5,-77.5,-75],[64.5,-72.5,-67.5],[64.5,-50,-42.5],[64.5,-20,-15],[64.5,12.5,20],[64.5,25,32.5],[64.5,37.5,177.5],[67,-172.5,-165],[67,-80,-75],[67,-62.5,-55],[67,-32.5,12.5],[67,42.5,42.5],[67,47.5,47.5],[67,72.5,72.5],[69.5,-162.5,-140],[69.5,-132.5,-127.5],[69.5,-125,-125],[69.5,-122.5,-122.5],[69.5,-115,-105],[69.5,-97.5,-97.5],[69.5,-92.5,-92.5],[69.5,-85,-82.5],[69.5,-75,-67.5],[69.5,-52.5,-52.5],[69.5,-50,-25],[69.5,20,32.5],[69.5,62.5,62.5],[69.5,67.5,72.5],[69.5,75,160],[69.5,162.5,165],[69.5,167.5,167.5],[69.5,172.5,177.5],[72,-125,-122.5],[72,-117.5,-110],[72,-107.5,-105],[72,-100,-97.5],[72,-90,-75],[72,-55,-25],[72,52.5,55],[72,70,72.5],[72,75,75],[72,77.5,80],[72,82.5,127.5],[72,140,147.5],[74.5,-112.5,-112.5],[74.5,-87.5,-85],[74.5,-82.5,-82.5],[74.5,-55,-20],[74.5,57.5,57.5],[74.5,87.5,110],[77,-120,-117.5],[77,-95,-95],[77,-87.5,-80],[77,-70,-20],[77,102.5,105],[79.5,-95,-87.5],[79.5,-85,-75],[79.5,-65,-20],[79.5,12.5,17.5],[79.5,22.5,25],[79.5,95,100]],"site":"https://djahnaf17.github.io/Thadam-Digital-Investigation-Intelligence/","qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoCAYAAAB65WHVAAAAAklEQVR4AewaftIAAAt2SURBVO3B0W3oio4EwR7C+ac8exJ4/FhBEO3bVek/SJLOGSRJJw2SpJMGSdJJgyTppEGSdNIgSTppkCSdNEiSThokSScNkqSTBknSSYMk6aRBknTSIEk6aZAknTRIkk4aJEknDZKkkwZJ0kmDJOmkQZJ00iBJOmmQJJ00SJJOGiRJJw2SpJMGSdJJgyTppEGSdNIgSTppkCSd9MPHkvCXteWJJGza8qYkXNaWy5KwacuXkrBpyyYJf1lbvjRIkk4aJEknDZKkkwZJ0kmDJOmkQZJ00iBJOumH49pyWRIuS8KmLZu2bJLwRFu+lIRNWzZJ2LRlk4RNW55IwpfaclkSLhskSScNkqSTBknSSYMk6aRBknTSIEk6aZAknfTDL5eEN7XlTUnYtGWThE1bNknYtOWJtlzWlk0SNm3ZJGHTlieS8ERbvpSEN7XlNxskSScNkqSTBknSSYMk6aRBknTSIEk6aZAknfSD/rQkvKktb0rCE215oi2bJDyRhCfa8kQSNm3RdwZJ0kmDJOmkQZJ00iBJOmmQJJ00SJJOGiRJJ/2gX60tmyS8KQmbtmyS8KYkvKktmyS8KQmbtmzaorsGSdJJgyTppEGSdNIgSTppkCSdNEiSThokSSf98Mu15S9LwhNteSIJTyRh05ZNEjZteSIJm7Y80ZZNEt6UhE1bvtQW/W+DJOmkQZJ00iBJOmmQJJ00SJJOGiRJJw2SpJN+OC4J/2Vt2SThiSRs2rJJwqYtmyRs2rJJwqYtb0rCpi1PtGWThE1bNknYtOWJJOj/b5AknTRIkk4aJEknDZKkkwZJ0kmDJOmkQZJ00g8fa4v+tyRs2vKmJHwpCW9qyyYJTyThTW35Ulv0nkGSdNIgSTppkCSdNEiSThokSScNkqSTBknSSek/fCgJm7ZsknBZW96UhE1bvpSEJ9pyWRI2bdkk4UtteSIJl7XlNxskSScNkqSTBknSSYMk6aRBknTSIEk6aZAknZT+w2FJ2LTliSQ80ZZNEjZt+VISvtSWTRKeaMsmCZu2PJGETVueSMKb2vJEEjZteSIJT7TlskGSdNIgSTppkCSdNEiSThokSScNkqSTBknSSek//Icl4Utt+cuS8ERbnkjCpi2bJGza8qYk6Dtt+dIgSTppkCSdNEiSThokSScNkqSTBknSSYMk6aQfjkvCE23ZtGWThE1bNkn4UhI2bflSW76UhCeSsGnLE23ZJOFNbdkk4Ym2fCkJlw2SpJMGSdJJgyTppEGSdNIgSTppkCSdNEiSTvrhPy4JTyRBv1dbnkjCE0l4oi1vSsITbdkkYdOWTRL+skGSdNIgSTppkCSdNEiSThokSScNkqSTBknSSek/fCgJX2rLJgmbtmyS8KW2bJLwRFueSMKmLZskfKktmyRs2vKlJGza8kQSNm3R/zZIkk4aJEknDZKkkwZJ0kmDJOmkQZJ00iBJOumHX64tTyRh05ZNEp5oyxNJ2CThS0n4UlueSMImCZu2vCkJX0rCE0l4oi2bJDzRli8NkqSTBknSSYMk6aRBknTSIEk6aZAknTRIkk764bi2PJGEJ5KwacsTSXiiLZskbNryRBKeaMsTbXkiCb9ZWzZJ2LRlk4QvteW/bJAknTRIkk4aJEknDZKkkwZJ0kmDJOmkQZJ00g8fa8smCZu2vKktmyS8qS2bJGzasknCpi2btmyS8KYkbNryRFvelIS/rC2bJDyRhE1bfrNBknTSIEk6aZAknTRIkk4aJEknDZKkkwZJ0knpP3woCU+05bIkbNrypiQ80ZZNEt7Ult8sCZu2bJKwacubkrBpyyYJm7a8KQmbtlw2SJJOGiRJJw2SpJMGSdJJgyTppEGSdNIgSTrph4+1ZZOEJ5LwRFs2SXgiCU+05U1JeKItlyVh05ZNEjZteVMSnmjLpi1fSsKbkrBpy5cGSdJJgyTppEGSdNIgSTppkCSdNEiSThokSSel//ChJGza8qYkbNryRBI2bdkkYdOWJ5LwprZskrBpyyYJm7Y8kYQ3teVLSdi05U1J2LTlTUnYtOVLgyTppEGSdNIgSTppkCSdNEiSThokSScNkqST0n/4UBKeaMsTSXhTW96UhC+15U1J2LTlL0vCE215IglPtGWThDe15TcbJEknDZKkkwZJ0kmDJOmkQZJ00iBJOmmQJJ2U/sOHkvCmtmyS8ERbNkl4U1s2SfhSWzZJuKwtTyRh05YvJWHTli8lYdOWJ5KwacuXBknSSYMk6aRBknTSIEk6aZAknTRIkk4aJEkn/XBcW55IwpuSsGnLm5KwacubkrBJwqYtmyRs2vJEEp5IwqYtmyRs2rJJwhNt2SThN0vCbzZIkk4aJEknDZKkkwZJ0kmDJOmkQZJ00iBJOumH45KwacsTbXlTEp5oy6YtmyRcloQnkrBpy6YtmyT8Zm3ZJGHTlk0S3tSW/7JBknTSIEk6aZAknTRIkk4aJEknDZKkkwZJ0kk/fKwtmyS8KQlfassmCU+05UtJeKItl7Vlk4QnkvCmtmyS8ERbNkl4IglPtOWyQZJ00iBJOmmQJJ00SJJOGiRJJw2SpJMGSdJJ6T98KAmbtnwpCZu2bJLwprZsknBZWzZJeKItmyRs2vJEEjZt+VISNm15Igmbtuh/GyRJJw2SpJMGSdJJgyTppEGSdNIgSTppkCSd9MMvl4RNWzZJ2LRlk4Q3tWWThC+1ZZOETRI2bdkkYZOETVueSMKmLU8k4bIkbNrypSQ80ZYvDZKkkwZJ0kmDJOmkQZJ00iBJOmmQJJ00SJJOSv/hQ0nYtGWThC+15UtJ2LTliSS8qS1vSsKX2rJJwqYtmyRs2rJJwpfaov9tkCSdNEiSThokSScNkqSTBknSSYMk6aRBknTSD/9xbXkiCZu2/GVt2SRhk4Qn2vJEWzZJeCIJTyThL0vCpi2bJLypLV8aJEknDZKkkwZJ0kmDJOmkQZJ00iBJOmmQJJ2U/oM+k4RNWzZJuKwtmyRs2rJJwpvasknCE23ZJGHTlk0SnmjLm5LwRFv+skGSdNIgSTppkCSdNEiSThokSScNkqSTBknSST98LAl/WVs2bdkk4Ym2PJGEJ5LwpbZ8qS2bJGzasknCpi2bJDyRhE1bnmjLJgmbtmySsGnLlwZJ0kmDJOmkQZJ00iBJOmmQJJ00SJJOGiRJJ/1wXFsuS8ITSdi05YkkvKktmyRs2vJEW77Ulifa8kRbvtSWNyVh05a/bJAknTRIkk4aJEknDZKkkwZJ0kmDJOmkQZJ00g+/XBLe1JbLkrBpyyYJm7Y80ZY3JeGytmyScFkSvtSWTRKeaMtlgyTppEGSdNIgSTppkCSdNEiSThokSScNkqSTftBpSdi05Ym2PJGEN7Vl05Y3JWHTlk0SNm3ZJGHTlk0SNm3ZJOGJtmySsEnCpi1PJGHTli8NkqSTBknSSYMk6aRBknTSIEk6aZAknTRIkk76Qae1ZZOETVs2SXiiLW9KwqYtTyThiSRs2rJJwqYtb0rCpi1vassTSfjLBknSSYMk6aRBknTSIEk6aZAknTRIkk4aJEkn/fDLteU3a8ubkrBpyyYJb0rCpi1vassmCZu2PNGWJ5LwmyVh05ZNW55IwmWDJOmkQZJ00iBJOmmQJJ00SJJOGiRJJw2SpJN+OC4Jf1kSNm3ZtOWJJGzasknCpi2btmySsGnLm9qyScITbdkk4Ym2PJGEJ9rypiT8ZYMk6aRBknTSIEk6aZAknTRIkk4aJEknDZKkk9J/kCSdM0iSThokSScNkqSTBknSSYMk6aRBknTSIEk6aZAknTRIkk4aJEknDZKkkwZJ0kmDJOmkQZJ00iBJOmmQJJ00SJJOGiRJJw2SpJMGSdJJgyTppEGSdNIgSTppkCSdNEiSThokSScNkqSTBknSSYMk6aRBknTSIEk66f8AVwrG922QA+kAAAAASUVORK5CYII="};
+// The interface is bilingual. Keep quoted evidence, identifiers and user text verbatim.
+const terms=new Map(`Website address~இணைய முகவரி
+Officer note~அதிகாரி குறிப்பு
+Previous scene~முந்தைய காட்சி
+Next scene~அடுத்த காட்சி
+Close record~பதிவை மூடு
+Source record~மூலப் பதிவு
+Sound effects~ஒலி விளைவுகள்
+Case command center~வழக்குக் கட்டுப்பாட்டு மையம்
+Evidence views~ஆதாரக் காட்சிகள்
+Call detail record~அழைப்பு விவரப் பதிவு
+Bank statement~வங்கி அறிக்கை
+Cyber Crime · Demo~இணையக் குற்றம் · மாதிரி
+Chennai~சென்னை
+Coimbatore~கோயம்புத்தூர்
+Replay opening sequence~தொடக்கக் காட்சியை மீண்டும் காண்க
+The call at 09:11 and the ₹7,500 debit at 12:09 are 178 minutes apart. No debit matches the five-minute window.~09:11 அழைப்புக்கும் 12:09 பற்றுக்கும் 178 நிமிடங்கள். ஐந்து நிமிட வரம்பில் பொருத்தம் இல்லை.
+Officer accepted the time comparison for further investigation.~கூடுதல் விசாரணைக்காக நேர ஒப்பீட்டை அதிகாரி ஏற்றார்.
+Officer flagged the comparison for further review. It remains unresolved.~ஒப்பீட்டை அதிகாரி மறுஆய்வுக்குக் குறித்தார். முடிவு எடுக்கப்படவில்லை.
+Officer rejected the comparison. Exclude it from accepted findings.~அதிகாரி ஒப்பீட்டை நிராகரித்தார். ஏற்றுக்கொள்ளப்பட்ட முடிவுகளில் சேர்க்க வேண்டாம்.
+Illustrative site coverage only. The circles are schematic. Tower records cannot establish an exact device location or route.~சேவைப் பரப்பு விளக்கத்திற்கானது. கோபுரப் பதிவுகள் சாதனத்தின் துல்லிய இடத்தையோ பயணத்தையோ காட்டாது.
+The amber link marks events within five minutes. No record links the caller to the bank account holder.~மஞ்சள் இணைப்பு ஐந்து நிமிடங்களுக்குள் நடந்த நிகழ்வுகளைக் காட்டுகிறது. அழைப்பாளருக்கும் கணக்குதாரருக்கும் உள்ள தொடர்புக்குப் பதிவு இல்லை.
+The call and debit occurred 178 minutes apart. No record links the caller to the bank account holder.~அழைப்புக்கும் பற்றுக்கும் இடையே 178 நிமிடங்கள். அழைப்பாளருக்கும் கணக்குதாரருக்கும் உள்ள தொடர்புக்குப் பதிவு இல்லை.
+Outbound call to the contact ending 2841. The records give no subscriber name.~2841 என முடியும் எண்ணுக்கு அழைப்பு. சந்தாதாரர் பெயர் பதிவில் இல்லை.
+Device identifier in the call record. The internet session has the same ending.~அழைப்பிலும் இணைய அமர்விலும் சாதன எண்ணின் இறுதி இலக்கங்கள் பொருந்துகின்றன.
+This is the called number. Its owner has yet to be verified.~அழைக்கப்பட்ட எண் இது. உரிமையாளர் உறுதியாகவில்லை.
+The statement lists the account ending 9012. No phone ownership is established.~வங்கிப் பதிவில் கணக்கு 9012 உள்ளது. தொலைபேசி உரிமை உறுதியாகவில்லை.
+This serving site is recorded in the CDR. Coverage varies by local conditions.~சேவை வழங்கிய கோபுரம் CDR இல் உள்ளது. சேவைப் பரப்பு மாறுபடும்.
+Overview~முகப்பு
+Workflow~செயல்முறை
+Architecture~கட்டமைப்பு
+Agents~முகவர்கள்
+Security~பாதுகாப்பு
+Offline Ready~இணையமின்றி இயங்கும்
+Digital Investigation~டிஜிட்டல் விசாரணை
+Intelligence~நுண்ணறிவு
+Every trace tells a story.~ஒவ்வொரு தடமும் ஒரு கதை சொல்கிறது.
+Launch Investigation~விசாரணையைத் தொடங்கு
+Launch investigation~விசாரணையைத் தொடங்கு
+Scroll to Trace~தடம் காண
+Explore evidence board~ஆதாரப் பலகையைத் திற
+TN Police Hackathon 2026~தமிழ்நாடு காவல்துறை ஹேக்கத்தான் 2026
+AI Investigation Chat & CoWork System~AI விசாரணை உரையாடல் மற்றும் கூட்டுப்பணி
+100% Offline~100% இணையமின்றி
+Local-First~உள்ளூரில் இயங்கும்
+Read-Only Integrity~வாசிக்க மட்டும்
+Tamil + English~தமிழ் + ஆங்கிலம்
+Multilingual AI~பன்மொழி AI
+9 Specialist Agents~9 நிபுணர்கள்
+LangGraph Orchestration~LangGraph ஒருங்கிணைப்பு
+Team~குழு
+Home~முகப்பு
+Board~பலகை
+Case~வழக்கு
+Share~பகிர்
+The problem~சிக்கல்
+One debit.~ஒரு பற்று.
+Three files.~மூன்று கோப்புகள்.
+Someone reports a ₹50,000 debit. Was there a call just before it? The answer is buried in separate call, internet and bank records.~₹50,000 பற்று குறித்து ஒருவர் புகார் அளிக்கிறார். அதற்கு சற்று முன் அழைப்பு வந்ததா? இதைக் கண்டறிய அழைப்பு, இணையம், வங்கிப் பதிவுகளை ஒப்பிட வேண்டும்.
+Manual review~நேரடி ஆய்வு
+With Thadam~தடம் மூலம்
+Find the contact, line up three timestamps and copy each source reference by hand.~தொடர்பு எண்ணைக் கண்டறிந்து, மூன்று நேரங்களையும் ஒப்பிட்டு, ஒவ்வொரு மூலப் பதிவின் விவரத்தையும் எழுத வேண்டும்.
+The call at 10:14 and the debit at 10:17 are three minutes apart. Inspect both cited sources before deciding what the match means.~10:14 அழைப்புக்கும் 10:17 பற்றுக்கும் மூன்று நிமிட இடைவெளி. முடிவெடுக்கும் முன் இரண்டு மூலப் பதிவுகளையும் ஆய்வு செய்யவும்.
+Open evidence board~ஆதாரப் பலகையைத் திற
+Case 026 · Synthetic records~வழக்கு 026 · மாதிரிப் பதிவுகள்
+Select a file to inspect its source.~மூலப் பதிவைக் காண ஒரு கோப்பைத் தேர்ந்தெடுக்கவும்.
+01 / Core principles~01 / அடிப்படைக் கொள்கைகள்
+From records to~பதிவுகளிலிருந்து
+evidence.~ஆதாரங்கள்.
+Thadam brings call records, internet sessions, subscriber forms and bank statements into one investigation workspace on the officer’s computer.~அழைப்புகள், இணைய அமர்வுகள், சந்தாதாரர் படிவங்கள், வங்கி அறிக்கைகள் ஆகியவற்றை அதிகாரியின் கணினியில் ஒரே இடத்தில் ஆய்வு செய்ய தடம் உதவுகிறது.
+Agentic Intelligence~முகவர் நுண்ணறிவு
+Specialist agents work together to retrieve records, run calculations and check findings.~நிபுணர் முகவர்கள் இணைந்து பதிவுகளை மீட்டு, கணக்கிட்டு, கண்டுபிடிப்புகளைச் சரிபார்க்கின்றனர்.
+Evidence-Grounded~ஆதார அடிப்படை
+Follow a finding back to the case, source file and exact row or page behind it.~ஒவ்வொரு முடிவுக்கும் உரிய வழக்கு, மூலக் கோப்பு, வரி அல்லது பக்கத்தைப் பார்க்கலாம்.
+Multilingual~பன்மொழி
+Ask questions and follow up in Tamil, English or a mix of both languages.~தமிழ், ஆங்கிலம் அல்லது இரண்டும் கலந்து கேள்விகளைக் கேட்கலாம்.
+Local-First Privacy~தனியுரிமை
+The database and model run on the same computer. No external APIs or cloud services are needed.~தரவுத்தளமும் மாதிரியும் ஒரே கணினியில் இயங்கும். வெளிப்புற API அல்லது மேகச் சேவை தேவையில்லை.
+02 / Figure 1~02 / படம் 1
+The investigation~விசாரணைத்
+trail.~தடம்.
+The officer is in control of every decision. Select a step to follow a case from login to the audit trail.~ஒவ்வொரு முடிவும் அதிகாரியின் கட்டுப்பாட்டில் உள்ளது. உள்நுழைவு முதல் தணிக்கை வரை ஒரு படியைத் தேர்ந்தெடுக்கவும்.
+Officer workflow~அதிகாரியின் பணி
+Officer checkpoint~ஒப்புதல்
+Officer Login~உள்நுழைவு
+Create Case~வழக்கு பதிவு
+Assign Folder~கோப்புறை
+Scan & Classify~வகைப்படுத்தல்
+Officer Confirms Processing~அதிகாரி ஒப்புதல்
+Document Intelligence~ஆவண ஆய்வு
+Structured DB~தரவுத்தளம்
+Local AI Chat~உள்ளூர் AI உரையாடல்
+Supervisor Agent~மேற்பார்வை
+Specialist Agents~நிபுணர்கள்
+Analytics~பகுப்பாய்வு
+Verification~சரிபார்ப்பு
+Officer Reviews Findings~அதிகாரி ஆய்வு
+Guidance~வழிகாட்டல்
+Reports~அறிக்கைகள்
+Audit Trail~தணிக்கைத் தடம்
+The investigating officer signs in to the desktop application.~விசாரணை அதிகாரி கணினிப் பயன்பாட்டில் உள்நுழைகிறார்.
+The officer enters the crime number, incident date, station, district and description.~குற்ற எண், நிகழ்வு தேதி, காவல் நிலையம், மாவட்டம் மற்றும் விவரங்களைப் பதிவு செய்கிறார்.
+The officer chooses one evidence folder for this case.~இவ்வழக்கிற்கான ஆதாரக் கோப்புறையைத் தேர்ந்தெடுக்கிறார்.
+The officer reviews the inventory, corrects record types and selects the files to process.~கோப்புப் பட்டியலையும் பதிவுகளின் வகையையும் சரிபார்த்து கோப்புகளைத் தேர்ந்தெடுக்கிறார்.
+Parsing starts only when the officer authorises the selected files.~அதிகாரி அனுமதித்த பிறகே கோப்புச் செயலாக்கம் தொடங்கும்.
+Parsers read CDR, IPDR, CAF and bank files. Optional OCR runs on request.~CDR, IPDR, CAF, வங்கிக் கோப்புகள் படிக்கப்படும். கோரினால் OCR இயங்கும்.
+Local PostgreSQL stores each record with its source file and row or page.~மூலக் கோப்பு, வரி அல்லது பக்கத்துடன் ஒவ்வொரு பதிவும் உள்ளூர் PostgreSQL இல் சேமிக்கப்படும்.
+The officer asks about the active case in Tamil, English or a mix of both.~நடப்பு வழக்கு குறித்த கேள்விகளை தமிழ், ஆங்கிலம் அல்லது இரண்டும் கலந்து கேட்கலாம்.
+The supervisor plans tasks and coordinates specialist agents.~மேற்பார்வையாளர் பணிகளைத் திட்டமிட்டு நிபுணர்களை ஒருங்கிணைக்கிறார்.
+Agents retrieve evidence and analyse telecom and financial records.~முகவர்கள் ஆதாரங்களை மீட்டு தொலைத்தொடர்பு மற்றும் நிதிப் பதிவுகளை ஆய்வு செய்கின்றனர்.
+SQL and Python calculate counts, rankings and time-window matches.~SQL மற்றும் Python எண்ணிக்கை, தரவரிசை மற்றும் நேரப் பொருத்தங்களைக் கணக்கிடுகின்றன.
+The verification agent checks calculations, consistency and source references.~சரிபார்ப்பு முகவர் கணக்குகள், ஒத்திசைவு மற்றும் மூலக் குறிப்புகளைச் சரிபார்க்கிறார்.
+The officer checks the cited records, considers gaps and decides what to do next.~அதிகாரி மூல ஆதாரங்களையும் குறைபாடுகளையும் ஆய்வு செய்து அடுத்த நடவடிக்கையை முடிவு செய்கிறார்.
+On request, the system suggests next steps tied to supporting records.~கோரினால் ஆதாரங்களின் அடிப்படையில் அடுத்த படிகள் பரிந்துரைக்கப்படும்.
+Officer-supplied templates produce reports, letters and email drafts. Nothing is sent.~அதிகாரி வழங்கிய வடிவத்தில் அறிக்கை, கடிதம், மின்னஞ்சல் வரைவுகள் உருவாகும். எதுவும் அனுப்பப்படாது.
+The system logs activity throughout the case and keeps hashes and version history for outputs.~செயல்கள், வெளியீடுகளின் ஹாஷ் மதிப்புகள், பதிப்பு வரலாறு ஆகியவை பதிவு செய்யப்படும்.
+03 / Evidence integrity~03 / ஆதார ஒருமைப்பாடு
+Preserve the~மூலத்தைப்
+original.~பாதுகாப்போம்.
+Before parsing, Thadam records a SHA-256 hash of each file’s raw bytes, its name, size and timestamp. Originals stay read-only.~செயலாக்கத்திற்கு முன் கோப்பின் SHA-256 ஹாஷ், பெயர், அளவு, நேரம் பதிவு செய்யப்படும். மூலக் கோப்புகளை வாசிக்க மட்டுமே முடியும்.
+Only an officer can start OCR. Each low-confidence field is flagged for review.~அதிகாரி மட்டுமே OCR ஐத் தொடங்க முடியும். நம்பகத்தன்மை குறைந்த புலங்கள் ஆய்வுக்காகக் குறிக்கப்படும்.
+Simulate Intake Scan~கோப்புகளைச் சோதிக்கவும்
+Compare file hashes~ஹாஷ்களை ஒப்பிடு
+Evidence intake~ஆதாரச் சேர்ப்பு
+Simulation~மாதிரி
+Pending~நிலுவை
+Scanning~சோதனை
+Read-Only Original~மூலம் பாதுகாப்பில்
+SHA-256 / CDR sample~SHA-256 / CDR மாதிரி
+Awaiting officer confirmation~அதிகாரி ஒப்புதலுக்காகக் காத்திருக்கிறது
+CDR rows parsed~படித்த CDR வரிகள்
+Ready to scan three sample files with OCR enabled.~மூன்று மாதிரிக் கோப்புகளை OCR உடன் சோதிக்கத் தயார்.
+Hashing sample files and checking read-only access…~ஹாஷ் கணக்கிட்டு வாசிப்பு அனுமதியைச் சரிபார்க்கிறது…
+Hashes locked. Parsing CDR rows and checking OCR…~ஹாஷ்கள் பதிவாகின. CDR வரிகளையும் OCR ஐயும் சோதிக்கிறது…
+Low OCR confidence · Bank_Stmt_HDFC.pdf, page 7 · Officer review required.~OCR நம்பகத்தன்மை குறைவு · Bank_Stmt_HDFC.pdf, பக்கம் 7 · அதிகாரி ஆய்வு தேவை.
+04 / Figure 2~04 / படம் 2
+One local~ஒரே கணினியில்
+installation.~நிறுவல்.
+Independent modules share a single backend. Background workers handle parsing and OCR while the officer continues working.~தனித்தனி கூறுகள் ஒரே பின்தளத்தைப் பயன்படுத்துகின்றன. கோப்புச் செயலாக்கமும் OCR பணியும் பின்னணியில் இயங்கும்.
+Desktop & UI~கணினி இடைமுகம்
+Application Services~பயன்பாட்டுச் சேவைகள்
+Processing & AI~செயலாக்கம் மற்றும் AI
+Local Storage & Docs~சேமிப்பும் ஆவணங்களும்
+Why local AI?~ஏன் உள்ளூர் AI?
+Inside the officer’s workstation~அதிகாரியின் கணினிக்குள்
+Case files, prompts and answers stay on the workstation. The proposed desktop system can run where an external AI service is unavailable or inappropriate.~வழக்குக் கோப்புகள், கேள்விகள் மற்றும் பதில்கள் கணினியிலேயே இருக்கும். வெளிப்புற AI சேவை இல்லாத இடத்திலும் இத்திட்டம் செயல்படும்.
+Files~கோப்புகள்
+Report~அறிக்கை
+05 / Figures 3 & 4~05 / படங்கள் 3 மற்றும் 4
+Nine agents.~ஒன்பது முகவர்கள்.
+One query.~ஒரு கேள்வி.
+LangGraph coordinates nine roles sharing one local GGUF model through llama.cpp. Follow a simulated query through the agents.~llama.cpp வழியாக ஒரே உள்ளூர் GGUF மாதிரியைப் பயன்படுத்தும் ஒன்பது முகவர்களை LangGraph ஒருங்கிணைக்கிறது. மாதிரிக் கேள்வியின் பயணத்தைக் காணவும்.
+Investigation chat~விசாரணை உரையாடல்
+Officer / Case 026~அதிகாரி / வழக்கு 026
+Run Query~கேள்வியை இயக்கு
+Awaiting query~கேள்விக்காகக் காத்திருக்கிறது
+The cited answer will appear here for officer review.~மூலக் குறிப்புகளுடன் பதில் இங்கே தோன்றும்.
+Agent activity~முகவர் செயல்பாடு
+Local GGUF~உள்ளூர் GGUF
+Intent~நோக்கம்
+LangGraph Supervisor~LangGraph மேற்பார்வை
+Evidence~ஆதாரம்
+Telecom~தொலைத்தொடர்பு
+Financial~நிதி
+Controlled Execution Harness~கட்டுப்பட்ட இயக்கம்
+Correlation~தொடர்பு
+Document~ஆவணம்
+Understands Tamil, English and mixed-language questions.~தமிழ், ஆங்கிலம், கலப்பு மொழிக் கேள்விகளைப் புரிந்துகொள்கிறது.
+Checks case context, plans tasks and consolidates results.~வழக்கைச் சரிபார்த்து பணிகளைத் திட்டமிட்டு முடிவுகளைத் தொகுக்கிறது.
+Retrieves relevant records from the active case.~நடப்பு வழக்கின் தொடர்புடைய பதிவுகளை மீட்கிறது.
+Analyses calls and internet sessions in CDR and IPDR files.~CDR, IPDR கோப்புகளில் அழைப்புகளையும் இணைய அமர்வுகளையும் ஆய்வு செய்கிறது.
+Finds credits, debits and patterns in bank statements.~வங்கி அறிக்கைகளில் வரவு, பற்று மற்றும் போக்குகளைக் கண்டறிகிறது.
+Enforces case access, tool permissions, execution limits and audit logging for SQL and Python.~வழக்கு அணுகல், கருவி அனுமதி, இயக்க வரம்பு மற்றும் தணிக்கைப் பதிவை அமல்படுத்துகிறது.
+Matches events across records within the selected time window.~தேர்ந்தெடுத்த நேர இடைவெளியில் பதிவுகளின் நிகழ்வுகளை ஒப்பிடுகிறது.
+Checks citations, calculations and consistency.~மூலக் குறிப்புகள், கணக்குகள் மற்றும் ஒத்திசைவைச் சரிபார்க்கிறது.
+Suggests next steps based on evidence gaps when requested.~கோரினால் ஆதாரக் குறைபாடுகளுக்கு ஏற்ப அடுத்த படிகளைப் பரிந்துரைக்கிறது.
+Drafts reports and letters from an officer-supplied template on request.~அதிகாரி வழங்கிய வடிவில் அறிக்கை மற்றும் கடிதங்களைத் தயாரிக்கிறது.
+Checking the sample records for case 026.~வழக்கு 026 இன் மாதிரிப் பதிவுகளைச் சரிபார்க்கிறது.
+Reading officer prompt~கேள்வியைப் படிக்கிறது
+Checking case permissions~அனுமதிகளைச் சோதிக்கிறது
+Retrieving records in parallel~பதிவுகளை மீட்கிறது
+Running SQL / Python~SQL / Python இயக்கம்
+Matching events~நிகழ்வுகளை ஒப்பிடுகிறது
+Verifying source references~மூலங்களைச் சரிபார்க்கிறது
+Yes: Verified · Cited answer~சரிபார்த்த பதில் · மூலக் குறிப்புகளுடன்
+Responsible AI~பொறுப்பான AI
+How did the system get this answer?~இந்தப் பதில் எப்படிக் கிடைத்தது?
+Officer query~அதிகாரி கேள்வி
+Agent selection~முகவர் தேர்வு
+Retrieval~மீட்பு
+Calculation~கணக்கீடு
+Officer review~அதிகாரி ஆய்வு
+Input~உள்ளீடு
+Output~வெளியீடு
+The officer requests communication and payment activity for case 026.~வழக்கு 026 இன் தொடர்பு மற்றும் பணப் பதிவுகளை அதிகாரி கேட்கிறார்.
+Compare a call with a bank debit within five minutes.~ஐந்து நிமிடங்களுக்குள் நடந்த அழைப்பையும் பற்றையும் ஒப்பிடவும்.
+The supervisor receives the task and the active case permissions.~மேற்பார்வையாளருக்குப் பணியும் வழக்கு அனுமதிகளும் கிடைக்கின்றன.
+Evidence, telecom and financial agents receive the relevant parts of the task.~ஆதாரம், தொலைத்தொடர்பு, நிதி முகவர்கள் தத்தம் பணிகளைப் பெறுகின்றனர்.
+Only the selected files in the active case are eligible.~நடப்பு வழக்கில் தேர்ந்தெடுக்கப்பட்ட கோப்புகளை மட்டுமே பயன்படுத்த முடியும்.
+Call record 184 and bank page 3 contain the relevant timestamps.~அழைப்புப் பதிவு 184 மற்றும் வங்கி அறிக்கையின் பக்கம் 3 இல் நேரங்கள் உள்ளன.
+The call started at 10:14. The bank recorded the debit at 10:17.~அழைப்பு 10:14க்குத் தொடங்கியது. வங்கிப் பற்று 10:17க்குப் பதிவானது.
+10:17 − 10:14 = 3 min. The pair falls within the five-minute window.~10:17 − 10:14 = 3 நிமிடம். இது ஐந்து நிமிட வரம்பிற்குள் உள்ளது.
+The proposed result includes the file names, case and row or page.~கோப்புப் பெயர்கள், வழக்கு, வரி அல்லது பக்கம் முடிவுடன் இணைக்கப்படுகின்றன.
+The source entries support the times and amount. Neither record proves who authorised the debit.~நேரமும் தொகையும் மூலப் பதிவுகளுடன் பொருந்துகின்றன. பற்றை அனுமதித்தவர் யார் என்பது தெரியவில்லை.
+The comparison and its citations are available to the officer.~ஒப்பீடும் மூல ஆதாரங்களும் அதிகாரிக்குக் கிடைக்கின்றன.
+The officer can accept, flag or reject the comparison in the investigation workspace.~அதிகாரி ஒப்பீட்டை ஏற்கலாம், ஆய்வுக்குக் குறிக்கலாம் அல்லது நிராகரிக்கலாம்.
+Who authorised the debit?~பற்றுக்கு அனுமதி அளித்தவர் யார்?
+Insufficient evidence~போதிய ஆதாரம் இல்லை
+Page 3 confirms the debit. It contains no authorisation record. Request that record from the bank before identifying anyone.~பக்கம் 3 பற்றை உறுதிப்படுத்துகிறது. அனுமதி விவரம் அதில் இல்லை. யாரையும் அடையாளம் காணும் முன் அந்தப் பதிவை வங்கியிடம் கோரவும்.
+Inspect bank page 3~வங்கி அறிக்கை பக்கம் 3
+06 / Analytics & correlation~06 / பகுப்பாய்வும் தொடர்பும்
+Signals across~பல பதிவுகளில்
+sources.~தடங்கள்.
+These sample patterns give the officer leads to verify. A timing match alone cannot establish a link between a call and a payment.~இந்த மாதிரிப் போக்குகளை அதிகாரி சரிபார்க்க வேண்டும். நேரப் பொருத்தம் மட்டும் அழைப்புக்கும் பணப் பரிமாற்றத்துக்கும் தொடர்பை நிரூபிக்காது.
+Telecom / 026~தொலைத்தொடர்பு / 026
+Number profile~எண் விவரம்
+Top contacts over 14 days~14 நாட்களில் அதிகத் தொடர்புகள்
+Total calls~மொத்த அழைப்புகள்
+Financial / 026~நிதி / 026
+Rapid credit and debit~உடனடி வரவும் பற்றும்
+Round-amount transfers~முழுத் தொகைப் பரிமாற்றங்கள்
+10:15 credit~10:15 வரவு
+10:17 debit~10:17 பற்று
+Correlation / 026~தொடர்பு / 026
+Time-window match~நேரப் பொருத்தம்
+Call and debit within five minutes~ஐந்து நிமிடங்களுக்குள் அழைப்பும் பற்றும்
+Call~அழைப்பு
+Debit~பற்று
+Credit~வரவு
+CDR row 184~CDR வரி 184
+Bank page 3~வங்கி பக்கம் 3
+Cross-case intelligence~வழக்குகளிடையே ஒப்பீடு
+Only matching entities cross case boundaries. Chat history and memory stay separate.~பொருந்தும் அடையாளங்கள் மட்டுமே ஒப்பிடப்படும். ஒவ்வொரு வழக்கின் உரையாடலும் நினைவகமும் தனித்தனியாக இருக்கும்.
+Phone~தொலைபேசி
+Bank account~வங்கிக் கணக்கு
+07 / Security & audit~07 / பாதுகாப்பும் தணிக்கையும்
+Access by~பொறுப்புக்கேற்ப
+role.~அணுகல்.
+The backend enforces permissions. Both roles leave an audit trail, and neither can edit or delete its entries.~பின்தளம் அனுமதிகளைக் கட்டுப்படுத்தும். இரு தரப்பினரின் செயல்களும் பதிவாகும். தணிக்கைப் பதிவுகளைத் திருத்தவோ அழிக்கவோ முடியாது.
+Role permissions~அணுகல் உரிமைகள்
+Investigating Officer (IO)~விசாரணை அதிகாரி
+Administrator~நிர்வாகி
+Parse evidence~ஆதாரச் செயலாக்கம்
+Generate documents~ஆவணம் தயாரித்தல்
+Manage accounts~கணக்கு நிர்வாகம்
+Export audit log~தணிக்கைப் பதிவிறக்கம்
+Anonymisation~அடையாள மறைப்பு
+Model updates~மாதிரிப் புதுப்பிப்பு
+Allowed~அனுமதி
+Restricted~தடை
+Append-only audit log~தணிக்கைப் பதிவு
+Time~நேரம்
+Event~நிகழ்வு
+Hash~ஹாஷ்
+08 / Evaluation~08 / மதிப்பீடு
+Acceptance~ஏற்பு
+targets.~இலக்குகள்.
+These goals await testing on held-out records. Evaluation will also check citations, calculations, language quality and refusals when evidence is missing.~சோதனைக்காக ஒதுக்கிய பதிவுகளில் இந்த இலக்குகள் மதிப்பிடப்படும். மூலக் குறிப்புகள், கணக்குகள், மொழித் தரம், ஆதாரமில்லாதபோது பதிலளிக்க மறுக்கும் திறன் ஆகியவையும் சோதிக்கப்படும்.
+CDR rows~CDR வரிகள்
+Parsed in a few minutes~சில நிமிடங்களில் செயலாக்கம்
+Structured queries~கட்டமைத்த கேள்விகள்
+Results in seconds~நொடிகளில் முடிவு
+Resume~தொடர்
+Resumable jobs~மீண்டும் தொடங்கும் பணிகள்
+Recover after restart~மறுதொடக்கத்திற்குப் பின் மீட்பு
+External API calls~வெளிப்புற API அழைப்புகள்
+Fully offline operation~இணையமின்றிச் செயல்படும்
+Evaluation plan~மதிப்பீட்டுத் திட்டம்
+Review time~ஆய்வு நேரம்
+Model governance~மாதிரி நிர்வாகம்
+Read separate call logs and bank statements, align timestamps and copy source references into a report.~அழைப்பு மற்றும் வங்கிப் பதிவுகளைத் தனித்தனியே படித்து, நேரங்களை ஒப்பிட்டு மூலக் குறிப்புகளை அறிக்கையில் சேர்க்க வேண்டும்.
+Compare the selected records in a time window, check the cited rows and pages, then record an officer decision in a versioned draft.~தேர்ந்தெடுத்த நேர வரம்பில் பதிவுகளை ஒப்பிட்டு, வரிகளையும் பக்கங்களையும் சரிபார்த்து, அதிகாரியின் முடிவை வரைவில் பதிவு செய்யலாம்.
+Case batches~வழக்குத் தொகுதிகள்
+Manual minutes per batch~நேரடி ஆய்வு நேரம் (நிமிடம்)
+Assisted minutes per batch~உதவியுடன் ஆய்வு நேரம் (நிமிடம்)
+Illustrative scenario~மாதிரிக் கணக்கு
+Adjust all three assumptions. These times are hypothetical and include officer verification.~மூன்று மதிப்புகளையும் மாற்றிப் பார்க்கலாம். அதிகாரியின் சரிபார்ப்பு உட்பட இவை உதாரண நேரங்கள் மட்டுமே.
+Candidate evaluation~மாதிரி மதிப்பீடு
+Compare GGUF models on held-out Tamil, English and mixed queries. Check calculations, citations, evidence gaps, tool permissions and recovery after failures.~ஒதுக்கிய தமிழ், ஆங்கிலம் மற்றும் கலப்பு மொழிக் கேள்விகளில் GGUF மாதிரிகளை ஒப்பிடவும். கணக்குகள், ஆதாரங்கள், அனுமதிகள் மற்றும் மீட்பைச் சோதிக்கவும்.
+Model selection and minimum hardware requirements are pending evaluation.~மாதிரித் தேர்வும் குறைந்தபட்ச வன்பொருள் தேவைகளும் இன்னும் மதிப்பிடப்பட வேண்டும்.
+Release record~வெளியீட்டுப் பதிவு
+Document the base model, licence, intended use, limitations and supported hardware. Record the model name, version and SHA-256 hash for each chat session and document.~மாதிரி, உரிமம், பயன்பாடு, வரம்பு, வன்பொருள் விவரங்களைப் பதிவு செய்யவும். ஒவ்வொரு உரையாடல் மற்றும் ஆவணத்துக்கும் மாதிரிப் பெயர், பதிப்பு, SHA-256 ஹாஷ் சேமிக்கப்படும்.
+Case records never enter automatic training.~வழக்குப் பதிவுகள் தானியங்கிப் பயிற்சிக்குப் பயன்படுத்தப்படாது.
+Thadam aims to cut manual review and repetitive paperwork, help officers find connections faster, and make records easier to explore in Tamil and English.~நேரடி ஆய்வையும் மீண்டும் செய்யும் ஆவணப் பணியையும் குறைத்து, தொடர்புகளை விரைவாகக் கண்டறிந்து, தமிழ் மற்றும் ஆங்கிலத்தில் பதிவுகளை ஆராய தடம் உதவும்.
+Proposed roadmap~முன்மொழியப்பட்ட பணித்திட்டம்
+From prototype to evaluation~முன்மாதிரி முதல் மதிப்பீடு வரை
+Intake~ஆதாரச் சேர்ப்பு
+Build the local desktop workflow and validate file hashes, parsers and OCR review.~கணினிச் செயல்முறையை உருவாக்கி ஹாஷ், செயலாக்கம் மற்றும் OCR ஆய்வைச் சோதித்தல்.
+Analysis~பகுப்பாய்வு
+Connect specialist agents to case data and verify citations across all three query styles.~முகவர்களை வழக்குத் தரவுடன் இணைத்து மூன்று மொழி முறைகளிலும் ஆதாரங்களைச் சரிபார்த்தல்.
+Evaluation~மதிப்பீடு
+Test accuracy, refusals, recovery and performance on held-out records before a pilot.~முன்னோட்டத்திற்கு முன் துல்லியம், மறுப்பு, மீட்பு மற்றும் செயல்திறனைச் சோதித்தல்.
+Meet the team~குழு அறிமுகம்
+Frequently asked questions~அடிக்கடி கேட்கப்படும் கேள்விகள்
+Is this a live police system?~இது காவல்துறையில் செயல்படும் அமைப்பா?
+This is a hackathon demonstration. Both cases are synthetic. The chat uses prepared responses and runs entirely in the browser.~இது போட்டிக்கான செயல்விளக்கம். இரு வழக்குகளும் கற்பனையானவை. உரையாடல் உலாவியில் முன்தயாரித்த பதில்களுடன் இயங்கும்.
+Can I upload case records?~வழக்குப் பதிவுகளைப் பதிவேற்றலாமா?
+The demo uses built-in samples only. The proposed desktop application would process a folder chosen by an investigating officer.~இங்கு மாதிரிப் பதிவுகள் மட்டுமே உள்ளன. முன்மொழியப்பட்ட செயலி அதிகாரி தேர்வு செய்த கோப்புறையைச் செயலாக்கும்.
+What does a matching hash prove?~ஹாஷ் பொருத்தம் எதைக் காட்டுகிறது?
+A matching hash helps check whether the file bytes have changed since intake. It cannot prove that a statement is true or identify who made a payment.~கோப்பின் உள்ளடக்கம் மாறியதா என்பதைச் சரிபார்க்க உதவுகிறது. அது பதிவின் உண்மைத்தன்மையையோ பணம் செலுத்தியவரையோ நிரூபிக்காது.
+Can a tower pinpoint a phone?~கோபுரம் மூலம் தொலைபேசியின் இடத்தை அறிய முடியுமா?
+A record can identify a serving site. Coverage varies. The demonstration uses fictional sites and cannot establish an exact location or journey.~பதிவு சேவை வழங்கிய கோபுரத்தைக் காட்டும். சேவைப் பரப்பு மாறுபடும். மாதிரிக் கோபுரங்கள் மூலம் துல்லிய இடத்தையோ பயணத்தையோ உறுதி செய்ய முடியாது.
+Which decisions stay with the officer?~அதிகாரி எடுக்கும் முடிவுகள் யாவை?
+The officer chooses the evidence, confirms processing, checks source records and decides whether to accept, flag or reject a finding.~அதிகாரி ஆதாரத்தைத் தேர்ந்தெடுத்து, செயலாக்கத்தை அனுமதித்து, மூலத்தைச் சரிபார்த்து, முடிவை ஏற்கவோ ஆய்வுக்குக் குறிக்கவோ நிராகரிக்கவோ செய்கிறார்.
+Does the demo work offline?~இணையமின்றி இயங்குமா?
+Save the HTML file and open it locally. Fonts, graphics, sample records and the abstract are embedded. The shared link opens the public website.~HTML கோப்பைச் சேமித்துத் திறக்கவும். எழுத்துருக்கள், படங்கள், மாதிரிப் பதிவுகள், திட்டச் சுருக்கம் இணைக்கப்பட்டுள்ளன. பகிர்வு இணைப்பு இணையதளத்தைத் திறக்கும்.
+Share the showcase~செயல்விளக்கத்தைப் பகிர்
+Open the same demonstration on another device.~இதே செயல்விளக்கத்தை வேறு சாதனத்தில் திறக்கவும்.
+Show QR code~QR குறியீடு
+Only the website address is shared. Your session stays on this device.~இணைய முகவரி மட்டுமே பகிரப்படும். அமர்வு இந்தச் சாதனத்திலேயே இருக்கும்.
+Copy link~இணைப்பை நகலெடு
+Link copied~இணைப்பு நகலெடுக்கப்பட்டது
+Select and copy the address above.~மேலுள்ள முகவரியைத் தேர்ந்தெடுத்து நகலெடுக்கவும்.
+Officer review required~அதிகாரி ஆய்வு தேவை
+Project abstract · PDF~திட்டச் சுருக்கம் · PDF
+Back to top~மேலே செல்ல
+Command center~கட்டுப்பாட்டு மையம்
+Evidence board~ஆதாரப் பலகை
+Tower map~கோபுர வரைபடம்
+Network globe~வலைக் கோளம்
+Compare files~ஒப்பீடு
+Chain of custody~ஆதார வரலாறு
+Inbound call~உள்வரும் அழைப்பு
+Outbound call~வெளிச் செல்லும் அழைப்பு
+Device~சாதனம்
+Account~கணக்கு
+Internet session~இணைய அமர்வு
+The earlier or later inbound call also lists the device ending 9026.~உள்வரும் அழைப்புப் பதிவிலும் 9026 என முடியும் சாதனம் உள்ளது.
+The device ending appears in both call records and the internet session.~இரு அழைப்புப் பதிவுகளிலும் இணைய அமர்விலும் அதே சாதன எண் உள்ளது.
+The IP record describes a session at site T04. It cannot identify the operator.~T04 இல் இணைய அமர்வு நடந்ததைக் காட்டுகிறது. பயன்படுத்தியவர் யார் என்பது தெரியவில்லை.
+A call to this number appears in the call record. Its subscriber is unknown.~இந்த எண்ணுக்கு அழைப்பு சென்றுள்ளது. சந்தாதாரர் யார் என்பது தெரியவில்லை.
+The statement lists this account. No phone ownership is established.~வங்கி அறிக்கையில் இக்கணக்கு உள்ளது. தொலைபேசி உரிமை உறுதியாகவில்லை.
+A credit appears on the same page as the debit.~பற்றும் வரவும் ஒரே பக்கத்தில் பதிவாகியுள்ளன.
+This is the disputed debit. The statement does not identify who authorised it.~புகார் கூறப்பட்ட பற்று இது. அனுமதி அளித்தவர் யார் என்பது அறிக்கையில் இல்லை.
+Timing only~நேரப் பொருத்தம் மட்டும்
+Outside 5 min~5 நிமிட வரம்பிற்கு வெளியே
+min between call and debit~நிமிடங்கள் அழைப்புக்கும் பற்றுக்கும் இடையே
+Officer annotation~அதிகாரியின் குறிப்பு
+Note about this connection…~இந்த இணைப்பைப் பற்றிய குறிப்பு…
+Save note~குறிப்பைச் சேமி
+Saved~சேமிக்கப்பட்டது
+Cleared~நீக்கப்பட்டது
+Drag a card or the board. Arrow keys move a focused card. Notes stay in this tab.~அட்டை அல்லது பலகையை இழுக்கவும். அம்புக்குறி விசைகளால் அட்டையை நகர்த்தலாம். குறிப்புகள் இந்தத் தாவலில் மட்டும் இருக்கும்.
+Fit~பொருத்து
+Arrange~ஒழுங்குபடுத்து
+Illustrative coverage~மாதிரிச் சேவைப் பரப்பு
+Fictional coverage areas. The animated link compares sites and cannot show a device journey.~கற்பனைச் சேவைப் பகுதிகள். இணைப்பு கோபுரங்களை ஒப்பிடுகிறது. சாதனத்தின் பயணத்தை அறிய இயலாது.
+Districts~மாவட்டங்கள்
+District~மாவட்டம்
+No sample tower in this district.~இந்த மாவட்டத்திற்கு மாதிரிக் கோபுரம் இல்லை.
+Bank entries carry no tower data.~வங்கிப் பதிவுகளில் கோபுர விவரம் இல்லை.
+Simulated network~மாதிரி வலையமைப்பு
+Drag to rotate. Choose a simulated relay to follow a network path.~சுழற்ற இழுக்கவும். வலைத் தடத்தைக் காண மாதிரி இணைப்பைத் தேர்ந்தெடுக்கவும்.
+Only the IP address, time and site come from the sample. The routes and relay locations are fictional.~IP முகவரி, நேரம் மற்றும் கோபுரம் மட்டும் மாதிரியில் உள்ளவை. வழித்தடங்களும் இணைப்பு இடங்களும் கற்பனையானவை.
+Evidence comparison~ஆதார ஒப்பீடு
+Test copy~சோதனை நகல்
+Read-only original~மூலக் கோப்பு
+Identical bytes~ஒரே உள்ளடக்கம்
+Hash mismatch~ஹாஷ் வேறுபாடு
+One timestamp differs by five minutes. The demo excludes this copy. The original stays intact.~ஒரு பதிவு நேரம் ஐந்து நிமிடம் மாறியுள்ளது. நகல் விலக்கப்பட்டுள்ளது. மூலம் பாதுகாப்பாக உள்ளது.
+Both columns now use the original call record.~இரண்டு பத்திகளிலும் இப்போது மூல அழைப்புப் பதிவு உள்ளது.
+Restore copy~நகலை மீட்டமை
+Change timestamp~நேரத்தை மாற்று
+Hover or tap a row to compare the same field in both files.~இரு கோப்புகளிலும் ஒரே புலத்தை ஒப்பிட வரியைத் தொடவும்.
+Row~வரி
+Page~பக்கம்
+Time IST~நேரம் (IST)
+Site~கோபுரம்
+Unavailable~கிடைக்கவில்லை
+Verified~சரிபார்க்கப்பட்டது
+Recheck bytes~மீண்டும் சரிபார்
+Local demonstration log for this case and file. Times use your device clock. Reloading clears the log.~கோப்பின் உள்ளூர் மாதிரிப் பதிவு. நேரம் உங்கள் சாதனத்தின்படி காட்டப்படும். மீளேற்றினால் அழியும்.
+Motion~இயக்கம்
+Cinematic~திரைப்படம்
+Balanced~சமநிலை
+Reduced~குறைந்த இயக்கம்
+Playback speed~இயக்க வேகம்
+Low power~மின்சாரச் சேமிப்பு
+Search sections and commands…~பகுதிகள், கட்டளைகளைத் தேடு…
+Pause animations~இயக்கத்தை நிறுத்து
+Enable animations~இயக்கத்தைத் தொடங்கு
+Search commands~கட்டளைகளைத் தேடு
+Quick access~விரைவு அணுகல்
+Toggle navigation~வழிசெலுத்தல்
+Commands and motion settings~கட்டளைகளும் இயக்க அமைப்புகளும்
+No matching command.~கட்டளை கிடைக்கவில்லை.
+Workspace~பணியிடம்
+Showcase~செயல்விளக்கம்
+Replay opening sequence~தொடக்கக் காட்சியை மீண்டும் காண்க
+Skip intro~தொடக்கத்தைத் தவிர்
+Initializing local workspace~பணியிடம் தயாராகிறது
+Tracing digital evidence~டிஜிட்டல் ஆதாரங்களைத் தேடுகிறது
+Assembling the trail~தடங்களை இணைக்கிறது
+Workspace ready~பணியிடம் தயார்
+Core principles~அடிப்படைக் கொள்கைகள்
+Agent demo~முகவர் விளக்கம்
+Developer X-Ray~தொழில்நுட்ப விவரங்கள்
+Exit X-Ray~விவரங்களை மூடு
+Disable Developer X-Ray~தொழில்நுட்ப விவரங்களை மூடு
+Download abstract~திட்டச் சுருக்கத்தைப் பதிவிறக்கு
+Project abstract~திட்டச் சுருக்கம்
+Judge Mode~நடுவர் முறை
+Judge Mode · 90 seconds~நடுவர் முறை · 90 நொடிகள்
+Judge Mode · 90s~நடுவர் முறை · 90 வி
+Guided tour~வழிகாட்டும் விளக்கம்
+Presentation Mode~விளக்க முறை
+Focus mode~கவன முறை
+Exit focus mode~கவன முறையிலிருந்து வெளியேறு
+Enable sound effects~ஒலி விளைவுகளை இயக்கு
+Mute sound effects~ஒலியை நிறுத்து
+Fullscreen~முழுத்திரை
+Close~மூடு
+Play~இயக்கு
+Pause~நிறுத்து
+Replay~மீண்டும் இயக்கு
+End tour~முடி
+Previous event~முந்தைய நிகழ்வு
+Next event~அடுத்த நிகழ்வு
+Investigation workspace~விசாரணைப் பணியிடம்
+Close investigation~விசாரணையை மூடு
+Offline~இணையமின்றி
+Synthetic case~மாதிரி வழக்கு
+Case brief~வழக்குச் சுருக்கம்
+Connections~தொடர்புகள்
+The Digital Trail~டிஜிட்டல் தடம்
+The second account~இரண்டாவது கணக்கு
+Review the complaint and choose a sample folder.~புகாரைப் படித்து மாதிரிக் கோப்புறையைத் தேர்ந்தெடுக்கவும்.
+Confirm the inventory before any records are processed.~செயலாக்கத்திற்கு முன் பதிவுப் பட்டியலை உறுதிப்படுத்தவும்.
+Ask about this case or test what happens when evidence is missing.~வழக்கைப் பற்றிக் கேளுங்கள் அல்லது ஆதாரம் இல்லாதபோது என்ன நடக்கிறது எனச் சோதிக்கவும்.
+Select an entity, a time or a tower to inspect its source.~மூலத்தைக் காண அடையாளம், நேரம் அல்லது கோபுரத்தைத் தேர்ந்தெடுக்கவும்.
+Check both primary records before recording your decision.~முடிவைப் பதிவு செய்யும் முன் இரு மூலங்களையும் சரிபார்க்கவும்.
+Review the English case summary before saving a versioned PDF.~PDF சேமிக்கும் முன் ஆங்கில வழக்குச் சுருக்கத்தைச் சரிபார்க்கவும்.
+Disputed bank debit~சர்ச்சைக்குரிய வங்கிப் பற்று
+A complainant reports an unfamiliar ₹50,000 debit. Check whether the call records show activity near the transfer.~தமக்குத் தெரியாமல் ₹50,000 பற்று பதிவானதாகப் புகார். அந்த நேரத்திற்கு அருகில் அழைப்புகள் இருந்ததா எனப் பார்க்கவும்.
+An officer is checking a ₹7,500 debit. Does a call to the same contact fall within five minutes of this debit?~₹7,500 பற்றை அதிகாரி ஆய்வு செய்கிறார். ஐந்து நிமிடங்களுக்குள் அதே எண்ணுக்கு அழைப்பு இருந்ததா?
+Case file~வழக்குக் கோப்பு
+Incident date~நிகழ்வு தேதி
+Station~காவல் நிலையம்
+Evidence folder~ஆதாரக் கோப்புறை
+View inventory~பட்டியலைக் காண்க
+Assign sample folder~மாதிரிக் கோப்புறையை இணை
+Judge Mode plays an independent example. Your case remains unchanged.~நடுவர் முறை தனி மாதிரியைக் காட்டும். உங்கள் வழக்கு மாறாது.
+Case progress~வழக்கு முன்னேற்றம்
+Role~பொறுப்பு
+Investigating Officer~விசாரணை அதிகாரி
+Case memory~வழக்கு நினைவகம்
+Session audit~அமர்வுத் தணிக்கை
+Select a case folder~வழக்குக் கோப்புறையைத் தேர்ந்தெடு
+Authorise processing~செயலாக்கத்தை அனுமதி
+Run the comparison~ஒப்பிடு
+Inspect the call and debit~அழைப்பையும் பற்றையும் ஆய்வு செய்
+Make a review decision~முடிவைப் பதிவு செய்
+Save a report~அறிக்கையைச் சேமி
+Report generated~அறிக்கை தயார்
+Synthetic data · This session ends when you reload. Questions and review decisions stay in this tab.~மாதிரித் தரவு · மீளேற்றினால் அமர்வு முடியும். கேள்விகளும் முடிவுகளும் இந்தத் தாவலில் மட்டுமே இருக்கும்.
+Select the records to process. This comparison needs a CDR and a bank statement. The IPDR adds session and tower context.~பதிவுகளைத் தேர்ந்தெடுக்கவும். அழைப்புப் பதிவும் வங்கி அறிக்கையும் தேவை. இணைய அமர்வு, கோபுர விவரங்களை IPDR வழங்கும்.
+Only the selected synthetic files will be hashed and opened. Originals remain read-only.~தேர்ந்தெடுத்த மாதிரிக் கோப்புகள் மட்டுமே ஹாஷ் கணக்கிடப்பட்டுத் திறக்கப்படும். மூலங்களைத் திருத்த முடியாது.
+Confirm processing~செயலாக்கத்தை உறுதிப்படுத்து
+Evidence explorer~ஆதார உலாவி
+Read-only~வாசிக்க மட்டும்
+Test modified copy~மாற்றிய நகலைச் சோதி
+Inspect OCR sample~OCR மாதிரியை ஆய்வு செய்
+The copy was excluded. The original remains available.~நகல் நீக்கப்பட்டது. மூலக் கோப்பு உள்ளது.
+Review required. This field is excluded from all findings.~ஆய்வு தேவை. முடிவுகளில் இந்தப் புலம் சேர்க்கப்படாது.
+Open investigation chat~உரையாடலைத் தொடங்கு
+Sources checked~மூலங்கள் சரிபார்க்கப்பட்டன
+Evidence gap~ஆதாரக் குறைபாடு
+Try a sample question. Responses are limited to the supplied records and supported prompts.~மாதிரிக் கேள்வியைக் கேளுங்கள். கொடுக்கப்பட்ட பதிவுகள் மற்றும் கேள்விகளுக்கு மட்டும் பதில்கள் உள்ளன.
+Compare call & debit~அழைப்பையும் பற்றையும் ஒப்பிடு
+IP session~IP அமர்வு
+Who authorised it?~அனுமதித்தவர் யார்?
+Next steps~அடுத்த படிகள்
+Ask~கேள்
+Explore connections~தொடர்புகளை ஆராய்
+Agent simulation~மாதிரி முகவர்கள்
+Show answer~பதிலைக் காட்டு
+Supervisor~மேற்பார்வை
+Telecom + Financial~தொலைத்தொடர்பும் நிதியும்
+Network~வலையமைப்பு
+Timeline~காலவரிசை
+Tower diagram~கோபுர வரைபடம்
+All selected events~தேர்ந்தெடுத்த நிகழ்வுகள்
+Play events~நிகழ்வுகளை இயக்கு
+Reset~மீட்டமை
+Review findings~முடிவுகளை ஆய்வு செய்
+Call and debit comparison~அழைப்பு மற்றும் பற்று ஒப்பீடு
+Open each record to check the time and amount. A timing match cannot establish identity, authorisation or guilt.~நேரத்தையும் தொகையையும் சரிபார்க்க ஒவ்வொரு பதிவையும் திறக்கவும். நேரப் பொருத்தம் அடையாளம், அனுமதி அல்லது குற்றத்தை நிரூபிக்காது.
+Opened~திறந்தது
+Inspect~ஆய்வு
+Officer decision~அதிகாரி முடிவு
+Accept~ஏற்கவும்
+Flag for review~ஆய்வுக்குக் குறி
+Reject~நிராகரி
+Both records must be opened to enable a decision.~முடிவெடுக்க இரு பதிவுகளையும் திறக்க வேண்டும்.
+The decision applies to this comparison only. The officer determines any further action.~இந்த முடிவு ஒப்பீட்டிற்கு மட்டுமே பொருந்தும். அடுத்த நடவடிக்கையை அதிகாரி தீர்மானிப்பார்.
+Preview report~அறிக்கை முன்னோட்டம்
+Investigation summary~விசாரணைச் சுருக்கம்
+Thadam assists investigative decisions. It does not make them.~விசாரணையில் முடிவெடுக்கத் தடம் உதவுகிறது. முடிவெடுப்பது அதிகாரியே.
+English PDF · Includes source SHA-256 hashes, citation details, author, version and time of generation.~ஆங்கில PDF · மூல ஹாஷ்கள், ஆதாரங்கள், எழுதியவர், பதிப்பு மற்றும் நேரம் உள்ளன.
+Return to review~ஆய்வுக்குத் திரும்பு
+Download again~மீண்டும் பதிவிறக்கு
+Magnify~பெரிதாக்கு
+Actual size~அசல் அளவு
+Source record · Synthetic~மூலப் பதிவு · மாதிரி
+Download sample~மாதிரியைப் பதிவிறக்கு
+Done~முடிந்தது
+Record~பதிவு
+Read the complaint. The officer chooses a folder for case 026.~புகாரைப் படித்து வழக்கு 026க்கான கோப்புறையை அதிகாரி தேர்ந்தெடுக்கிறார்.
+The officer checks the inventory before authorising processing.~செயலாக்க அனுமதிக்கு முன் கோப்புகளை அதிகாரி சரிபார்க்கிறார்.
+A changed copy fails the SHA-256 check. The original stays intact.~மாற்றிய நகல் SHA-256 சோதனையில் தோல்வி. மூலம் பாதுகாப்பாக உள்ளது.
+Ask about calls and transfers. The answer cites both source records.~அழைப்புகளையும் பரிமாற்றங்களையும் கேளுங்கள். பதிலில் இரு மூலங்களும் உள்ளன.
+The amber line represents a time match, with no identity inference.~மஞ்சள் கோடு நேரப் பொருத்தத்தை மட்டுமே காட்டுகிறது.
+Follow the call, credit and debit on the timeline.~காலவரிசையில் அழைப்பு, வரவு மற்றும் பற்றைப் பார்க்கவும்.
+An unsupported question receives an insufficient-evidence response.~ஆதாரமற்ற கேள்விக்கு போதிய ஆதாரம் இல்லை எனப் பதில் கிடைக்கும்.
+The officer inspects both records and flags the comparison for review.~இரு பதிவுகளையும் சரிபார்த்து அதிகாரி ஆய்வுக்குக் குறிக்கிறார்.
+A draft preserves the decision and citations. Only a manual click saves a PDF.~முடிவும் ஆதாரங்களும் வரைவில் உள்ளன. அதிகாரி தேர்ந்தெடுத்தால் மட்டுமே PDF சேமிக்கப்படும்.`.split('\n').map(row=>row.split('~')));
+function T(text){
+ if(!tamil)return text;
+ if(terms.has(text))return terms.get(text);
+ const step=text.match(/^(\d\d \/ )(.+)$/);
+ if(step&&terms.has(step[2]))return step[1]+terms.get(step[2]);
+ if(text.startsWith('Call to number ending 2841 at ')){
+  const times=text.match(/\d\d:\d\d/g),amount=text.match(/INR ([0-9,]+)/);
+  if(times?.length===2&&amount)return times[0]+' மணிக்கு 2841 என முடியும் எண்ணுக்கு அழைப்பு. '+times[1]+' மணிக்கு ₹'+amount[1]+' பற்று. '+(text.includes('inside')?'மூன்று நிமிட இடைவெளி ஐந்து நிமிட வரம்பிற்குள் உள்ளது.':'178 நிமிட இடைவெளி ஐந்து நிமிட வரம்பிற்கு வெளியே உள்ளது.');
+ }
+ return text.replace(/\bSynthetic\b/g,'மாதிரி').replace(/^Case (\d+)/,'வழக்கு $1').replace(/^Complaint /,'புகார் ').replace(' · Synthetic',' · மாதிரி').replace(' · Guided simulation',' · வழிகாட்டும் மாதிரி').replace(/ · Row /g,' · வரி ').replace(/ · Page /g,' · பக்கம் ').replace(/^Bank · /,'வங்கி · ').replace('Judge Mode · ','நடுவர் முறை · ').replace('Download PDF · ','PDF பதிவிறக்கம் · ').replace(' min saved',' நிமிட சேமிப்பு').replace(' min added',' கூடுதல் நிமிடம்').replace(' manual minutes compared with ',' நிமிடம் நேரடி ஆய்வு, உதவியுடன் ').replace(' assisted minutes across ',' நிமிடம், தொகுதிகள் ').replace(/ batches?$/,'');
+}
+function setupLanguage(){
+ const trigger=$('#langUI'),originals=new WeakMap(),attrs=new WeakMap(),ecoButton=$('#eco');
+ function power(){
+  document.documentElement.dataset.eco=eco;ecoButton.setAttribute('aria-pressed',String(eco));
+ }
+ power();ecoButton.onclick=()=>{
+  eco=!eco;power();try{sessionStorage.setItem('thadam.eco',eco)}catch{}
+  window.dispatchEvent(new Event('motionchange'));
+ };
+ function localize(node){
+  if(node.nodeType===3){
+   const text=node.data.trim();if(!text||!/[a-zA-Z\u0B80-\u0BFF]/.test(text))return;
+   if(node.parentElement?.closest('script,style,textarea,svg,.question,.reply p,#prompt,#answer span,.digits,#langUI,#manifesto,#digest,.digest'))return;
+   if(!tamil){
+    if(originals.has(node)){node.data=originals.get(node);originals.delete(node)}
+    return;
+   }
+   const key=text.startsWith('· ')?text.slice(2):text;
+   const result=T(key);
+   if(result!==key){originals.set(node,node.data);node.data=node.data.replace(key,result)}
+  }else if(node.nodeType===1&&!node.matches('script,style,svg,#langUI')){
+   for(const a of ['title','aria-label','placeholder']){
+    if(!node.hasAttribute(a))continue;
+    const saved=attrs.get(node)||{},value=node.getAttribute(a);
+    if(!tamil&&saved[a]){node.setAttribute(a,saved[a]);delete saved[a]}
+    else if(tamil&&T(value)!==value){saved[a]=value;attrs.set(node,saved);node.setAttribute(a,T(value))}
+   }
+   for(const child of node.childNodes)localize(child);
+  }
+ }
+ const observe=new MutationObserver(changes=>{
+  for(const m of changes){
+   if(m.type==='characterData')localize(m.target);
+   else for(const n of m.addedNodes)localize(n);
+  }
+ });
+ const manifesto=$('#manifesto');
+ const translated=document.createElement('h2');translated.id='manifestoTA';translated.lang='ta';
+ translated.innerHTML='விசாரணையில் முடிவெடுக்கத் தடம் உதவுகிறது. <em>முடிவெடுப்பது அதிகாரியே.</em>';manifesto.after(translated);
+ function apply(switched){
+  observe.disconnect();
+  document.documentElement.lang=tamil?'ta':'en';
+  trigger.textContent=tamil?'English':'தமிழ்';trigger.lang=tamil?'en':'ta';trigger.setAttribute('aria-label',tamil?'View in English':'தமிழில் காண்க');
+  manifesto.hidden=tamil;translated.hidden=!tamil;
+  if(switched||tamil){
+   window.gsap?.killTweensOf('.tagline');$('.tagline').textContent='Every trace tells a story.';$('.tagline').style.opacity=1;
+   if(!run.disabled){
+    const completed=phase.classList.contains('ok');
+    $$('#languages button')[tamil?1:0].click();
+    if(completed)finishQuery();
+   }
+   motionFX.workspace.language(tamil?1:0);
+   localize(document.body);
+  }
+  if(tamil)observe.observe(document.body,{subtree:true,characterData:true,childList:true});
+  if(switched||tamil)requestAnimationFrame(()=>{layoutSteps();layoutGraph();window.ScrollTrigger?.refresh()});
+ }
+ trigger.onclick=()=>{
+  tamil=!tamil;try{sessionStorage.setItem('thadam.language',tamil?'ta':'en')}catch{}
+  apply(true);
+ };
+ apply(false);
+}
+
+
+// Optional motion, presentation tools and context for the simulated findings.
+function initFeatures(){
+ const methods=[
+  'Find the contact, line up three timestamps and copy each source reference by hand.',
+  'The call at 10:14 and the debit at 10:17 are three minutes apart. Inspect both cited sources before deciding what the match means.'
+ ];
+ group($('#methods'),i=>{
+  $('.chain-art').classList.toggle('joined',!!i);$('#methodDetail').textContent=methods[i];
+  motionFX.swap($('#methodDetail'));
+ });
+ const stages=[
+  ['Officer query','The officer requests communication and payment activity for case 026.','Compare a call with a bank debit within five minutes.'],
+  ['Agent selection','The supervisor receives the task and the active case permissions.','Evidence, telecom and financial agents receive the relevant parts of the task.'],
+  ['Retrieval','Only the selected files in the active case are eligible.','Call record 184 and bank page 3 contain the relevant timestamps.'],
+  ['Calculation','The call started at 10:14. The bank recorded the debit at 10:17.','10:17 − 10:14 = 3 min. The pair falls within the five-minute window.'],
+  ['Verification','The proposed result includes the file names, case and row or page.','The source entries support the times and amount. Neither record proves who authorised the debit.'],
+  ['Officer review','The comparison and its citations are available to the officer.','The officer can accept, flag or reject the comparison in the investigation workspace.']
+ ];
+ $('#reasonTabs').innerHTML=stages.map(([name],i)=>`<button><span>0${i+1}</span>${name}</button>`).join('');
+ group($('#reasonTabs'),i=>{
+  $('#reasonText').innerHTML=[1,2].map(n=>`<div><div class="flag cyan">${n===1?'Input':'Output'}</div><p>${stages[i][n]}</p></div>`).join('');
+  motionFX.swap($('#reasonText'));
+ });
+ $('#askLimit').onclick=e=>{
+  const box=$('#limits');box.hidden=!box.hidden;e.currentTarget.setAttribute('aria-expanded',!box.hidden);
+  if(!box.hidden){motionFX.swap(box);motionFX.workspace.audio('alert')}
+ };
+ const people=$$('.team span:not(.member-label)');
+ $('.crew').innerHTML=people.map((el,i)=>`<article class="person"><b aria-hidden="true">${el.innerText.split(' ').map(word=>word[0]).join('')}</b><div><span>THADAM / 0${i+1}</span><strong>${el.innerText}</strong></div></article>`).join('');
+ const watch=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+  if(!isIntersecting)return;watch.unobserve(target);
+  if(!quiet)target.animate([{opacity:.45,transform:'translateY(19px)'},{opacity:1,transform:'none'}],{easing:'ease-out',duration:1050/rate,delay:compact?0:110*Array.from(target.parentElement.children).indexOf(target),fill:'backwards'});
+ }),{threshold:.12});
+ $$('.person,.roadmap li').forEach(el=>watch.observe(el));
+ $$('#faq details').forEach(el=>el.ontoggle=()=>{if(el.open){motionFX.swap($('p',el));window.ScrollTrigger?.refresh()}});
+ const picker=$('#shareBox');
+ function share(){
+  $('img',picker).src=showcaseAssets.qr;$('#siteAddress').value=showcaseAssets.site;$('#copyStatus').textContent='';picker.showModal();
+ }
+ $$('[data-share]').forEach(b=>b.onclick=share);
+ $('#copyLink').onclick=async()=>{
+  try{await navigator.clipboard.writeText(showcaseAssets.site);$('#copyStatus').textContent=T('Link copied')}
+  catch{$('#siteAddress').select();$('#copyStatus').textContent=T(document.execCommand('copy')?'Link copied':'Select and copy the address above.')}
+ };
+ const dial=$$('[data-rate]');
+ dial.forEach(el=>{
+  el.innerHTML=[.5,.75,1,1.25].map(v=>`<option value="${v}">${v}×</option>`).join('');
+  el.value=rate;el.onchange=()=>{
+   rate=Number(el.value);dial.forEach(d=>d.value=rate);
+   try{sessionStorage.setItem('thadam.rate',rate)}catch{}
+   applyTempo();motionFX.workspace.retime();
+  };
+ });
+ function applyTempo(){
+  document.documentElement.style.setProperty('--tempo',rate);
+  if(window.anime)anime.speed=rate;
+  window.gsap?.globalTimeline.timeScale(rate);
+ }
+ applyTempo();
+ const dock=$$('#mobileDock a');
+ new IntersectionObserver(entries=>entries.forEach(e=>{
+  const item=dock.find(el=>el.hash==='#'+e.target.id);
+  if(e.isIntersecting)item.setAttribute('aria-current','location');else item.removeAttribute('aria-current');
+ }),{rootMargin:'-15% 0px -45%'}).observe($('#overview'));
+ const agentLink=dock[1];
+ new IntersectionObserver(([e])=>{if(e.isIntersecting)agentLink.setAttribute('aria-current','location');else agentLink.removeAttribute('aria-current')},{rootMargin:'-15% 0px -45%'}).observe($('#agents'));
+ // Project two rotating strands into a cached, visibility-limited canvas.
+ const canvas=$('#helix'),ctx=canvas.getContext('2d');let visible=false,last=0,frame=0,angle=0;
+ function draw(t){
+  frame=0;
+  if(!visible||document.hidden||$('dialog[open]'))return;
+  if(!quiet&&!eco)frame=requestAnimationFrame(draw);
+  if(!quiet&&!eco&&t-last<(compact?48:32))return;
+  angle+=rate*Math.min(60,t-last)*.00052;last=t;
+  const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+  for(let i=0;i<=65;i++){
+   const x=w*i/65,s=angle+i*.17,y=Math.sin(s)*h*.31,z=Math.cos(s);
+   ctx.strokeStyle='rgba(61,171,239,'+(.17+Math.abs(z)*.24)+')';ctx.beginPath();ctx.moveTo(x,h/2-y);ctx.lineTo(x,h/2+y);ctx.stroke();
+   for(const sign of [-1,1]){
+    ctx.fillStyle=sign===1?'#39f5ff':'#3177fc';ctx.beginPath();ctx.arc(x,h/2+sign*y,3.8+sign*z*2.3,0,7);ctx.fill();
+   }
+  }
+ }
+ function wake(){
+  cancelAnimationFrame(frame);
+  if(!visible||document.hidden||$('dialog[open]'))return;
+  canvas.width=Math.round(canvas.clientWidth*1.5);canvas.height=Math.round(canvas.clientHeight*1.5);last=0;draw(performance.now());
+ }
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;wake()}).observe(canvas);
+ new ResizeObserver(wake).observe(canvas);
+ window.addEventListener('motionchange',wake);document.addEventListener('visibilitychange',wake);
+ const modal=new MutationObserver(wake);$$('dialog').forEach(d=>modal.observe(d,{attributes:true,attributeFilter:['open']}));
+ setupLanguage();
+}
+
+const defaultMotion=compact||eco?'balanced':'cinematic';
 const media=matchMedia('(prefers-reduced-motion: reduce)');
 let quiet=media.matches,animations=[],motionContext,firstVisit=true;
 document.documentElement.classList.toggle('quiet',quiet);
@@ -1304,7 +2392,7 @@ function fingerprint(){
  let renderer,scene,camera,cloud,trail,network,sky,wire,ctx,baked;
  let width,height,cx,cy,scale,dpr,clock=0,frame=0,visible=true,prev=0,mx=0,my=0,dx=0,dy=0;
  const uniforms={time:{value:0},size:{value:1},assemble:{value:0},drift:{value:0},impulse:{value:0}};
- if(window.THREE){
+ if(!eco&&window.THREE){
   try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'})}catch(e){renderer=null}
  }
  if(renderer){
@@ -1427,10 +2515,10 @@ function fingerprint(){
   }
  }
  function tick(now){
-  if(!visible||quiet||document.hidden||$('#desk').open||$('#coldOpen').open){frame=0;return}
+  if(!visible||quiet||document.hidden||$('dialog[open]')){frame=0;return}
   frame=requestAnimationFrame(tick);
-  if(now-prev<(compact?32:motionFX.full()?15:30))return;
-  clock+=Math.min(.055,(now-prev)*.001);prev=now;
+  if(now-prev<(eco?90:compact?32:motionFX.full()?15:30))return;
+  clock+=Math.min(.105,(now-prev)*.001)*rate;prev=now;
   dx+=(mx-dx)*.065;dy+=(my-dy)*.065;paint();
  }
  function resume(){
@@ -1441,7 +2529,7 @@ function fingerprint(){
  hero.addEventListener('pointerleave',()=>{mx=my=0});
  const resizeScene=new ResizeObserver(resize);resizeScene.observe(hero);resizeScene.observe(holder);
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;resume()}).observe(hero);
- document.addEventListener('visibilitychange',resume);$('#desk').addEventListener('close',resume);$('#coldOpen').addEventListener('close',()=>{clock=Math.max(2.4,clock);paint();resume()});
+ document.addEventListener('visibilitychange',resume);$$('dialog').forEach(d=>d.addEventListener('close',resume));$('#coldOpen').addEventListener('close',()=>{clock=Math.max(2.4,clock);paint();resume()});
  window.addEventListener('motionchange',resume);resize();resume();
 }
 </script>
@@ -1638,7 +2726,7 @@ function scanFrame(progress){
  laser.style.top=fraction*100+'%';laser.hidden=fraction>=1;
  files.forEach((s,i)=>{
   const done=fraction*3>=i+1;s.className=done?'ok':'';
-  const status=done?'Read-Only Original':fraction*3>=i?'Scanning':'Pending';
+  const status=T(done?'Read-Only Original':fraction*3>=i?'Scanning':'Pending');
   if(s.textContent!==status)s.textContent=status;
  });
  const n=Math.floor(fraction*64);
@@ -1656,7 +2744,7 @@ scan.onclick=()=>{
  const state={p:0};let lastPaint=0;scanFrame(0);
  scanAnimation=anime({targets:state,p:1,easing:'linear',duration:5900,update(){
   if(state.p-lastPaint<(compact ? .009 : .005))return;
-  lastPaint=state.p;scanFrame(state.p);if(state.p>.52&&scanOut.textContent.startsWith('Hashing'))scanOut.textContent='Hashes locked. Parsing CDR rows and checking OCR…';
+  lastPaint=state.p;scanFrame(state.p);if(state.p>.52&&!state.parsing&&(state.parsing=true))scanOut.textContent='Hashes locked. Parsing CDR rows and checking OCR…';
  },complete:finishScan});
 };
 const profiles=[
@@ -1683,11 +2771,11 @@ const permissions=['Investigation chat','Parse evidence','Generate documents','M
 group($('#roles'),role=>{
  const root=$('#permissions'),state=window.Flip&&!quiet?Flip.getState($$('.permit',root)):null;
  if(!root.children.length)permissions.forEach(label=>{
-  const row=document.createElement('div');row.className='permit';row.textContent=label;row.append(document.createElement('span'));root.append(row);
+  const row=document.createElement('div');row.className='permit';row.dataset.permission=permissions.indexOf(label);row.textContent=label;row.append(document.createElement('span'));root.append(row);
  });
  const rows=$$('.permit',root);
  rows.forEach(row=>{
-  const allow=(permissions.indexOf(row.firstChild.textContent)<3)===(role===0);
+  const allow=(Number(row.dataset.permission)<3)===(role===0);
   row.dataset.allowed=+allow;const tag=$('span',row);
   tag.className=allow?'ok':'';tag.innerHTML=icon(allow?'check':'lock-keyhole')+(allow?'Allowed':'Restricted');
  });
@@ -1749,7 +2837,7 @@ function motionSetup(){
   const arrow=window.anime&&anime({targets:'#trace svg',translateY:[-2,4],easing:'easeInOutSine',direction:'alternate',duration:1320,loop:true,autoplay:false});
   if(arrow)animations.push(arrow);
   if(haveGS)motionContext=gsap.context(()=>{
-   if(firstVisit&&scrollY<100){
+   if(firstVisit&&scrollY<100&&!tamil){
     const splash=$('#coldOpen');
     const intro=gsap.timeline({paused:splash.open,defaults:{ease:'power2.out'}});
     if(compact){
@@ -1876,6 +2964,7 @@ function initShowcase(){
  const observer=new ResizeObserver(()=>{layoutSteps();layoutGraph()});observer.observe(pipe);observer.observe(graph);
  document.fonts.ready.then(()=>{layoutSteps();layoutGraph();window.ScrollTrigger?.refresh()});
  // Use the controls while the rest of this single-file download is still in flight.
+ initFeatures();
  window.initialized=true;
  document.removeEventListener('click',captureEarlyTap,true);
  if(pendingControl?.isConnected)pendingControl.click();
@@ -1903,7 +2992,7 @@ const motionFX=(()=>{
   'Evaluation covers language, refusal behaviour, source accuracy and restart recovery.'
  ];
  const mode=storage.get('motion'),prefs=media.matches?'reduced':['cinematic','balanced','reduced'].includes(mode)?mode:defaultMotion;
- const full=()=>!quiet&&api.level==='cinematic';
+ const full=()=>!eco&&!quiet&&api.level==='cinematic';
  const api={level:prefs,resumeLevel:prefs==='reduced'?defaultMotion:prefs,init,full,velocity:0,burst,dive,swap,set,agentStart,agentEnd,workspace:null};
  const clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v)),mix=(a,b,t)=>a+(b-a)*t;
  const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
@@ -1969,7 +3058,7 @@ const motionFX=(()=>{
   dlg.showModal();
   function animate(now){
    if(token!==openSeq||!dlg.open)return;
-   const p=(now-start)/5200;
+   const p=(now-start)*rate/5200;
    if(p>=1||quiet){endOpen();return}
    const reveal=ease((p-.115)/.36),transition=ease((p-.435)/.2);
    const alpha=1-ease((p-.605)/.075);
@@ -1990,7 +3079,7 @@ const motionFX=(()=>{
   animate(start);
  }
  function dive(){
-  if(quiet||compact&&!full())return;
+  if(quiet||eco||compact&&!full())return;
   const rect=$('.instrument').getBoundingClientRect();
   const layer=document.createElement('div');layer.className='portal';
   layer.innerHTML='<div class="lens-frame"><canvas width="900" height="684"></canvas><i></i><small>TRACE SCAN &nbsp; / &nbsp; DEMO</small></div>';
@@ -2015,7 +3104,7 @@ const motionFX=(()=>{
   if(quiet){endFinale();return}
   const start=performance.now(),g=closing.getContext('2d'),words=$$('#manifesto span'),sign=$('.signoff');
   function tick(now){
-   const t=(now-start)/(full()?1.37:1.05);
+   const t=(now-start)*rate/(full()?1.37:1.05);
    closing.style.opacity=1-ease((t-1040)/400);
    if(t<1500)drawPrint(g,1-ease(t/945));
    mark.style.opacity=ease((t-1040)/405);mark.style.transform='scale('+(1.2-.2*ease((t-1040)/450))+')';
@@ -2061,7 +3150,7 @@ const motionFX=(()=>{
  function filter(){
   const search=input.value.toLowerCase().trim().split(/\s+/);
   const rank=([label])=>label.toLowerCase()===search.join(' ')?2:search.every(t=>label.toLowerCase().includes(t))?1:0;
-  filtered=choices.filter(([label,group])=>search.every(token=>(label+' '+group).toLowerCase().includes(token))).sort((a,b)=>rank(b)-rank(a));
+  filtered=choices.filter(([label,group])=>search.every(token=>(label+' '+group+' '+T(label)+' '+T(group)).toLowerCase().includes(token))).sort((a,b)=>rank(b)-rank(a));
   $('#cmdList').innerHTML=filtered.map(([label,group,img],i)=>`<button tabindex="-1" id="choice-${i}" data-idx="${i}" role="option">${icon(img)}${label}<small>${group}</small></button>`).join('')||'<p>No matching command.</p>';
   icons();choose(0);
  }
@@ -2072,11 +3161,13 @@ const motionFX=(()=>{
  function toggleTech(){root.classList.toggle('xray');api.workspace?.tech();requestAnimationFrame(()=>ScrollTrigger.refresh())}
  function openCommands(){
   if(cmd.open){cmd.close();return}
-  if($('#excerpt').open)return;
+  if($('#excerpt').open||$('#lab').open||$('#shareBox').open)return;
   endOpen();api.workspace?.freeze();
   choices=[...api.workspace.commands(),
    [root.classList.contains('xray')?'Disable Developer X-Ray':'Developer X-Ray','Architecture','code-xml',toggleTech],
    ...homeItems,
+   ...['Evidence board','Tower map','Network globe','Compare files','Chain of custody'].map((title,i)=>[title,'Command center','network',()=>motionFX.workspace.studio(['board','map','globe','compare','custody'][i])]),
+   ['Share the showcase','QR','external-link',()=>$('.share-head').click()],
    ['Download abstract','PDF','download',()=>$('footer [data-abstract]').click()]];
   if(!desk.open)choices.splice(2,0,['Replay opening sequence','Showcase','rotate-ccw',()=>{if(quiet)set('balanced');startOpen()}]);
   cmd.showModal();input.value='';filter();input.focus();updateSettings();
@@ -2109,7 +3200,7 @@ const motionFX=(()=>{
 
 
  function rollNumbers(){
-  if(quiet||scrollY>200)return;
+  if(quiet||tamil||scrollY>200)return;
   for(const el of [$('.metric strong'),$('.metric:last-child strong')]){
    const copy=el.textContent;
    const match=copy.match(/^([0-9]+)(.*)$/);if(!match)continue;
@@ -2154,7 +3245,7 @@ const motionFX=(()=>{
    if(!full()){clearTimeout(flowTimer);cancelAnimationFrame(frame);frame=0;mouse=[];canvas.width=canvas.height=0;return}
    g??=canvas.getContext('2d');canvas.width=innerWidth;canvas.height=innerHeight;update();
   }
-  function flow(){clearTimeout(flowTimer);if(!frame&&full()&&!desk.open&&!dlg.open)frame=requestAnimationFrame(paint)}
+  function flow(){clearTimeout(flowTimer);if(!frame&&full()&&!$('dialog[open]'))frame=requestAnimationFrame(paint)}
   function paint(t){
    frame=0;g.clearRect(0,0,canvas.width,canvas.height);
    if(quiet||desk.open||document.hidden||dlg.open){mouse=[];return}
@@ -2222,7 +3313,7 @@ const motionFX=(()=>{
   window.addEventListener('scroll',update,{passive:true});
   window.addEventListener('motionchange',resize);
   document.addEventListener('visibilitychange',flow);
-  [desk,dlg].forEach(el=>el.addEventListener('close',flow));
+  $$('dialog').forEach(el=>el.addEventListener('close',flow));
   document.fonts.ready.then(update);resize();
   const spotlight=$('#spot');
   spotlight.style.background='radial-gradient(460px at var(--px,-500px) var(--py,-500px),color-mix(in srgb,var(--halo) 5%,transparent),transparent)';
@@ -2272,7 +3363,7 @@ const motionFX=(()=>{
    h.classList.add('title-reveal');
    const now=performance.now();
    function decode(t){
-    const ratio=clamp((t-now)/850);
+    const ratio=clamp((t-now)*rate/850);
     if(ratio===1||!full()){h.classList.remove('title-reveal');delete h.dataset.decoding;return}
     h.dataset.decoding=Array.from(text,(a,i)=>a===' '||i<ratio*text.length?a:'01ACF8239'[Math.floor(Math.random()*9)]).join('');
     requestAnimationFrame(decode);
@@ -2304,7 +3395,7 @@ const motionFX=(()=>{
   initPalette();addInterfaceEffects();icons();
   $('#skipOpen').onclick=endOpen;
   dlg.addEventListener('cancel',endOpen);
-  if(!pendingControl&&!compact&&!quiet&&!storage.get('intro')&&!location.hash&&scrollY<10){
+  if(!pendingControl&&!compact&&!quiet&&!eco&&!storage.get('intro')&&!location.hash&&scrollY<10){
    dlg.addEventListener('close',rollNumbers,{once:true});startOpen();
   }else setTimeout(rollNumbers,compact?250:1200);
  }
@@ -2484,6 +3575,9 @@ function endPresentation(){
 }
 motionFX.workspace={
  audio:tone,tech:workspaceTech,focus:focusMode,present,
+ studio:mode=>studio.open(mode,desk.open?c.id:'026'),
+ retime:()=>studio.retime(),
+ language:i=>Object.values(sessions).forEach(s=>s.locale=i),
  freeze(){pauseTour();stopPlayback()},
  changed(){
   if(quiet){stopPlayback();plot?.reset();++reviewRun;
@@ -2520,10 +3614,10 @@ function playEvents(){
  b.innerHTML=icon('pause')+'Pause';icons();
  setTime(0,true);
  playTimer=setInterval(()=>{
-  if(!desk.open||excerpt.open||document.hidden||c.event>=caseEvents().length-1){stopPlayback();return}
+  if(!desk.open||$('#lab').open||excerpt.open||document.hidden||c.event>=caseEvents().length-1){stopPlayback();return}
   setTime(c.event+1,true);
   if(c.event===caseEvents().length-1)stopPlayback();
- },2450);
+ },tour?2450:2450/rate);
 }
 function setTime(i,playing=false){
  if(!playing)stopPlayback();
@@ -2733,7 +3827,7 @@ function responseEffect(){
  const thought=document.createElement('div');thought.className='analysis-flow';
  thought.innerHTML='<i class="orb"></i><div><div class="flag cyan">Agent simulation</div><strong></strong></div><button class="mini">Show answer</button>';
  reply.prepend(thought);reply.classList.add('processing');
- const start=performance.now(),per=motionFX.full()?560:440;
+ const start=performance.now(),per=(motionFX.full()?560:440)/(tour?1:rate);
  const parts=answer.split(' ');
  let stopped=false,lastStage=-1,lastWord=-1;
  function finish(){
@@ -2814,6 +3908,7 @@ function brief(){
  <div class="dbox"><div class="drow between"><h3>Case file</h3><span class="pill">IO-01</span></div>
  ${fact('Incident date',c.date)}${fact('Station','Cyber Crime · Demo')}${fact('District',c.main?'Chennai':'Coimbatore') }${fact('Evidence folder','/Samples/Case_'+c.id+'/')}</div>
  <div class="drow">${next(c.assigned?'step-1':'assign',c.assigned?'View inventory':'Assign sample folder') }${btn('judge','Judge Mode · 90s','presentation')}</div>
+ <button class="case-link" data-lab="board" data-case="${c.id}">Explore evidence board ${icon('arrow-up-right')}</button>
  <small>Judge Mode plays an independent example. Your case remains unchanged.</small>`;
 }
 function intake(){
@@ -2929,6 +4024,7 @@ function coverage(){
 function connections(){
  return `<div class="dbox dstack"><div class="drow between"><div class="switch">${['Network','Timeline','Tower map'].map((label,i)=>btn('tab-'+i,label,'','',`aria-pressed="${i===c.tab}"`)).join('')}</div><span class="flag warn">${c.within?'3 min · Timing only':'Outside 5 min'}</span></div>
  ${[network,timeline,coverage][c.tab]()}
+ <button class="case-link" data-lab="${c.tab===2?'map':'board'}" data-case="${c.id}">Command center ${icon('arrow-up-right')}</button>
  <small>${c.within?'The amber link marks events within five minutes.':'The call and debit occurred '+c.gap+' minutes apart.'} No record links the caller to the bank account holder.</small>
  </div><div class="drow">${next('step-4','Review findings')}</div>`;
 }
@@ -3147,7 +4243,7 @@ desk.addEventListener('input',e=>{
 });
 desk.addEventListener('submit',e=>{e.preventDefault();pauseTour();ask($('textarea',e.target).value)});
 document.addEventListener('keydown',e=>{
- if(!desk.open||excerpt.open||$('#commandBox').open)return;
+ if(!desk.open||$('#lab').open||excerpt.open||$('#commandBox').open)return;
  if(e.target.matches('textarea')){
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}return;
  }
@@ -3159,6 +4255,350 @@ desk.addEventListener('close',()=>{
  clearPlot();endTour();desk.classList.remove('focused','presenting');syncFocus();if(document.fullscreenElement&&enteredFull)document.exitFullscreen().catch(()=>{});
  enteredFull=false;clearTimeout(toastTimer);$('#caseToast').textContent='';
 });
+
+// Separate synthetic workspace for reconstruction. Opening it never approves evidence in an officer's case.
+const studio=(()=>{
+ const lab=$('#lab'),scene=$('#scene'),aside=$('#insight'),records={},links=[[0,1],[1,2],[1,3],[2,3],[3,6],[4,5],[4,6]];
+ const districtNames='அரியலூர்|செங்கல்பட்டு|சென்னை|கோயம்புத்தூர்|கடலூர்|தருமபுரி|திண்டுக்கல்|ஈரோடு|கள்ளக்குறிச்சி|கன்னியாகுமரி|கரூர்|மதுரை|நீலகிரி|நாமக்கல்|பெரம்பலூர்|இராமநாதபுரம்|இராணிப்பேட்டை|சேலம்|சிவகங்கை|தேனி|தென்காசி|திருவாரூர்|திருச்சிராப்பள்ளி|திருநெல்வேலி|திருப்பூர்|திருப்பத்தூர்|திருவள்ளூர்|திருவண்ணாமலை|தூத்துக்குடி|வேலூர்|விழுப்புரம்|விருதுநகர்|கிருஷ்ணகிரி|நாகப்பட்டினம்|மயிலாடுதுறை|காஞ்சிபுரம்|தஞ்சாவூர்|புதுக்கோட்டை'.split('|');
+ let r,events,view='board',index=0,active=3,loop=0,globeFrame=0,ownScreen=false,selection=0,refreshScene=()=>{},cleanup=()=>{};
+ const M=()=>events[index];
+ const short=(name,ta)=>tamil?ta:name;
+ const district=i=>tamil?districtNames[i]:showcaseAssets.districts[i][0];
+ const closePanel=el=>el.closest('dialog').close();
+ const tool=(code,label,symbol='')=>`<button class="mini" data-tool="${code}">${symbol?icon(symbol):''}${label}</button>`;
+ const label=(value,kind='cyan')=>`<span class="flag ${kind}">${value}</span>`;
+ const grid=(a,b)=>`<div class="info-row"><span>${a}</span><strong>${b}</strong></div>`;
+ const source=i=>`<button class="case-link" data-source="${i}">${i===3?'CDR · '+T('Row')+' '+r.other:citation(i,r)} ${icon('external-link')}</button>`;
+ function audit(event,detail){
+  r.audit.push({time:new Date().toTimeString().slice(0,8),event,detail});
+ }
+ function selectCase(id){
+  if(!records[id]){
+   const record=records[id]=newCase(id);
+   record.other=record.main?92:317;record.altTime=record.main?'08:00':'15:10';record.notes={};
+   const altered=enc.encode(new TextDecoder().decode(record.files[0]).replace(record.call,record.main?'10:19':'09:16'));
+   record.ready=crypto.subtle?Promise.all([...record.files,altered].map(hash)).then(values=>{
+    record.hashes=values.slice(0,3);record.copyHash=values[3];
+    record.audit.push({time:new Date().toTimeString().slice(0,8),event:'SHA256_LOCK',detail:'3 · SHA-256'});
+   }).catch(()=>{}):Promise.resolve();
+  }
+  r=records[id];$('#labCase').value=id;
+  if(!r.audit.length)audit('SAMPLE_OPEN','Case '+id);
+  events=[
+   [r.altTime,'Inbound call','•• 6072 · T02',3,0],
+   [r.ip,'Internet session','192.0.2.14 · T04',1,2],
+   [r.call,'Outbound call','•• 2841 · T04',0,3],
+   [r.credit,'Credit','+ ₹'+r.amount,2,5],
+   [r.debit,'Debit','− ₹'+r.amount,2,6]
+  ].sort((a,b)=>a[0].localeCompare(b[0]));
+  index=events.findIndex(e=>e[4]===3);active=3;selection=0;
+ }
+ function updateRail(){
+  $('#labTime').textContent=short('Synthetic','மாதிரி')+' · '+r.date+' · IST';
+  $('#eventList').innerHTML=events.map(([when,name,item],i)=>`<button data-time="${i}" aria-pressed="${index===i}" class="${i<index?'past':''}"><strong>${when}</strong><span>${T(name)}</span><small>${item}</small></button>`).join('');
+  $('[data-move=prev]').disabled=!index;$('[data-move=next]').disabled=index===events.length-1;
+  const btn=$('[data-move=play]');btn.innerHTML=icon(loop?'pause':'play');btn.setAttribute('aria-label',T(loop?'Pause':'Play'));
+  icons();
+ }
+ function stop(){clearInterval(loop);loop=0;if(r&&lab.open)updateRail()}
+ function seek(n,automatic=false){
+  if(!automatic)stop();
+  index=Math.min(events.length-1,Math.max(n,0));active=M()[4];selection=0;
+  if(index===events.length-1)stop();
+  updateRail();refreshScene();tone();
+ }
+ function play(fromStart){
+  if(loop&&!fromStart){stop();return}
+  stop();
+  if(view==='custody'||view==='compare')switchView('board');
+  if(fromStart||index===events.length-1)seek(0);
+  loop=setInterval(()=>{if(document.hidden||excerpt.open||!lab.open){stop();return}seek(index+1,true)},3000/rate);
+  updateRail();
+ }
+ function switchView(next){
+  stop();cleanup();cleanup=()=>{};refreshScene=()=>{};
+  view=next;scene.className='gridfield scene-'+view;
+  scene.replaceChildren();aside.replaceChildren();
+  $$('[data-view]',lab).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+  $('.lab-rail').hidden=['compare','custody'].includes(view);
+  ({board,map,globe,compare,custody})[view]();
+  if(!quiet)scene.animate([{opacity:.52},{opacity:1}],{duration:460/rate});
+  icons();
+ }
+ function board(){
+  const nodes=[
+   ['phone-call','•• 6072','Inbound call',3],['smartphone','IMEI •• 9026','Device',0],['globe','192.0.2.14','Internet session',1],
+   ['phone-call','•• 2841','Outbound call',0],['landmark','A/c •• 9012','Account',2],['landmark','+ ₹'+r.amount,'Credit',2],['arrow-up-right','− ₹'+r.amount,'Debit',2]
+  ];
+  const W=scene.clientWidth<535?480:760;
+  const edges=links.filter(([a,b])=>a!==3||r.within);
+  scene.innerHTML=`<div class="board-port"><div class="board-inner"><svg viewBox="0 0 ${W} 432" style="width:${W}px" aria-hidden="true">${edges.map(([a,b])=>`<path class="${a===3?'time-link':''}"/>`).join('')}</svg>
+   ${nodes.map(([image,name,kind],i)=>`<button data-pin="${i}" class="pin">${icon(image)}<span>${T(kind)}</span><strong>${name}</strong></button>`).join('')}</div></div>
+   <div class="zoom-controls">${tool('out','−')}<span class="mono" id="scale"></span>${tool('in','+')+tool('fit','Fit')+tool('arrange','Arrange','network')}</div>`;
+  const port=$('.board-port'),plane=$('.board-inner'),pins=$$('.pin',plane),paths=$$('path',plane.firstChild);
+  plane.style.width=W+"px";
+  const layout=W===480?"portrait":"positions";
+  const initial=()=>W===480?[[82,55],[240,55],[398,55],[154,208],[324,208],[386,368],[183,368]]:[[109,86],[314,87],[543,81],[185,220],[432,225],[640,323],[339,354]];
+  let coords=r[layout]??=initial(),z=1,x=0,y=0,drag;
+  function draw(){
+   pins.forEach((b,i)=>{b.style.left=coords[i][0]+'px';b.style.top=coords[i][1]+'px';b.setAttribute('aria-pressed',String(active===i))});
+   edges.forEach(([a,b],i)=>{
+    const [ax,ay]=coords[a],[bx,by]=coords[b],path=paths[i];
+    path.setAttribute('d',`M${ax} ${ay} Q${(ax+bx)/2} ${(ay+by)/2+28} ${bx} ${by}`);
+    path.classList.toggle('linked',a===active||b===active);
+    path.classList.toggle('annotated',!!r.notes[a+'-'+b]);
+   });
+   const w=port.clientWidth,h=port.clientHeight;
+   x=Math.min(w-70,Math.max(70-W*z,x));y=Math.min(h-55,Math.max(55-432*z,y));
+   plane.style.transform=`translate(${x}px,${y}px) scale(${z})`;$('#scale').textContent=Math.round(z*100)+'%';
+  }
+  function fit(){z=Math.min(port.clientWidth/W,port.clientHeight/432,1.38);x=(port.clientWidth-W*z)/2;y=(port.clientHeight-432*z)/2;draw()}
+  function zoom(f){
+   const scale=Math.max(.4,Math.min(2.2,z*f)),w=port.clientWidth/2,h=port.clientHeight/2;
+   x=w-(w-x)*scale/z;y=h-(h-y)*scale/z;z=scale;draw();
+  }
+  function center(){
+   x=port.clientWidth/2-coords[active][0]*z;y=port.clientHeight/2-coords[active][1]*z;
+  }
+  function info(){
+   const [image,name,kind,file]=nodes[active];
+   const options=edges.map(([a,b])=>`<option value="${a}-${b}" ${active===a||active===b?'class="near"':''}>${nodes[a][1]} ↔ ${nodes[b][1]}</option>`).join('');
+   const details=[
+    'The earlier or later inbound call also lists the device ending 9026.',
+    'The device ending appears in both call records and the internet session.',
+    'The IP record describes a session at site T04. It cannot identify the operator.',
+    'A call to this number appears in the call record. Its subscriber is unknown.',
+    'The statement lists this account. No phone ownership is established.',
+    'A credit appears on the same page as the debit.',
+    'This is the disputed debit. The statement does not identify who authorised it.'
+   ];
+   aside.innerHTML=`${label(T(kind))}<h3>${name}</h3><p>${T(details[active])}</p>${source(file)}
+    <div class="time-hint">${r.gap} ${T('min between call and debit')} · ${T(r.within?'Timing only':'Outside 5 min')}</div>
+    <form id="linkNote"><label for="linkChoice">Officer annotation</label>
+    <select id="linkChoice">${options}</select>
+    <textarea maxlength="300" rows="2" placeholder="Note about this connection…" aria-label="Officer note"></textarea>
+    <div class="drow"><button type="submit" class="mini">${icon('check')}Save note</button><small role="status"></small></div></form>
+    <small>Drag a card or the board. Arrow keys move a focused card. Notes stay in this tab.</small>`;
+   const form=$('#linkNote'),sel=$('select',form),box=$('textarea',form),status=$('small',form);
+   sel.value=$('.near',sel)?.value||sel.options[0].value;
+   sel.onchange=()=>{box.value=r.notes[sel.value]||'';status.textContent=box.value?T('Saved'):''};sel.onchange();
+   form.onsubmit=e=>{
+    e.preventDefault();const value=box.value.trim();
+    if(value)r.notes[sel.value]=value;else delete r.notes[sel.value];
+    status.textContent=T(value?'Saved':'Cleared');audit('LINK_NOTE',sel.selectedOptions[0].textContent);draw();
+   };
+   icons();
+  }
+  const move=(i,px,py)=>{coords[i]=[Math.max(76,Math.min(W-76,px)),Math.max(44,Math.min(388,py))];draw()};
+  port.onpointerdown=e=>{
+   if(e.button||drag)return;stop();
+   const pin=e.target.closest('[data-pin]'),i=pin?+pin.dataset.pin:-1;
+   drag={id:e.pointerId,i,startX:e.clientX,startY:e.clientY,base:i===-1?[x,y]:coords[i],moved:false};
+   port.setPointerCapture(e.pointerId);
+  };
+  port.onpointermove=e=>{
+   if(!drag||e.pointerId!==drag.id)return;
+   const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+   if(Math.hypot(dx,dy)<4&&!drag.moved)return;drag.moved=true;
+   if(drag.i<0){x=drag.base[0]+dx;y=drag.base[1]+dy;draw()}
+   else move(drag.i,drag.base[0]+dx/z,drag.base[1]+dy/z);
+  };
+  function pick(i){active=i;draw();info();tone()}
+  port.onpointerup=e=>{if(drag?.id===e.pointerId){if(drag.i>=0&&!drag.moved)pick(drag.i);drag=null}};
+  port.onlostpointercapture=port.onpointercancel=()=>{drag=null};
+  pins.forEach((b,i)=>{
+   b.onclick=e=>{if(!e.detail){stop();pick(i)}};
+   b.onkeydown=e=>{
+    const d={ArrowLeft:[-9,0],ArrowRight:[9,0],ArrowUp:[0,-9],ArrowDown:[0,9]}[e.key];
+    if(d){e.preventDefault();move(i,coords[i][0]+d[0],coords[i][1]+d[1])}
+   };
+  });
+  $('.zoom-controls').onclick=e=>{
+   const action=e.target.closest('button')?.dataset.tool;
+   if(action==='in'||action==='out')zoom(action==='in'?1.22:1/1.22);
+   if(action==='arrange')coords=r[layout]=initial();
+   if(action==='fit'||action==='arrange')fit();
+  };
+  refreshScene=()=>{if(z*W>port.clientWidth+10)center();draw();info()};
+  const resize=new ResizeObserver(()=>{fit()});
+  resize.observe(port);cleanup=()=>resize.disconnect();fit();info();
+ }
+
+ function map(){
+  // The coverage points are illustrative. The samples only identify the serving site.
+  const sites=r.main?[[26,289,41],[2,310,50]]:[[7,113,174],[3,69,203]];
+  scene.innerHTML=`<svg class="tn-map" viewBox="-28 -6 426 447" role="img" aria-label="Tamil Nadu district boundaries">
+   <defs><pattern id="dotsTN" width="6" height="6" patternUnits="userSpaceOnUse"><circle fill="#119ecd" cx="3" cy="3" r=".65"/></pattern></defs>
+   ${showcaseAssets.districts.map(([,d],i)=>`<path data-district="${i}" d="${d}"><title>${district(i)}</title></path>`).join('')}
+   <path class="arc" d="M${sites[0][1]} ${sites[0][2]} q-42 -45 ${sites[1][1]-sites[0][1]} ${sites[1][2]-sites[0][2]}"/>
+   ${sites.map(([id,x,y],i)=>`<g data-site="${i}" transform="translate(${x} ${y})">
+    <circle r="16" class="coverage"/><circle r="5"/><path d="M0 0l${i?23:-23} ${i?21:-17}h${i?29:-29}"/>
+    <text x="${i?25:-50}" y="${i?17:-21}">${i?'T04':'T02'}</text></g>`).join('')}
+  </svg>
+  <div class="map-caption">TAMIL NADU &nbsp; / &nbsp; TN<br><span>${T('Illustrative coverage')}</span></div>`;
+  
+  function renderMap(id){
+
+   $$('[data-district]',scene).forEach(el=>el.classList.toggle('chosen',+el.dataset.district===id));
+   const idx=sites.findIndex(site=>site[0]===id);
+   $$('[data-site]',scene).forEach(el=>el.classList.toggle('selected',+el.dataset.site===idx));
+   aside.innerHTML=`${label(T('Illustrative coverage'))}<h3>${idx===-1?'':idx?'T04':'T02'} ${district(id)}</h3>
+   <select aria-label="District" id="districtChoice">${sites.map(([i],k)=>`<option value="${i}">${k?'T04':'T02'} · ${district(i)}</option>`).join('')}${showcaseAssets.districts.map((_,i)=>sites.some(s=>s[0]===i)?'':`<option value="${i}">${district(i)}</option>`).join('')}</select>
+   ${idx===-1?'<p>'+T('No sample tower in this district.')+'</p>':idx?grid(T('Outbound call'),r.call)+source(0)+grid(T('Internet session'),r.ip)+source(1):grid(T('Inbound call'),r.altTime)+source(3)}
+   <div class="time-hint">${M()[0]} · ${T(M()[1])}<br>${M()[3]===2?T('Bank entries carry no tower data.'):M()[3]===3?'T02':'T04'}</div>
+   <small>Fictional coverage areas. The animated link compares sites and cannot show a device journey.</small>
+   <small><a class="cyan" target="_blank" rel="noopener" href="https://github.com/datta07/INDIAN-SHAPEFILES">${T('Districts')} · datta07 / MIT ↗</a></small>`;
+   const select=$('#districtChoice');select.value=id;select.onchange=()=>{stop();renderMap(+select.value)};
+   icons();
+  }
+  $('.tn-map').onclick=e=>{const g=e.target.closest('[data-site],[data-district]');if(g){stop();renderMap(g.hasAttribute('data-site')?sites[+g.dataset.site][0]:+g.dataset.district)}};
+  refreshScene=()=>renderMap(sites[M()[3]===3?0:1][0]);refreshScene();
+ }
+ function globe(){
+  scene.innerHTML=`<canvas id="earth" width="900" height="760" aria-label="Illustrative network routes"></canvas><div class="map-caption">IPDR / 192.0.2.14<br>${T('Simulated network')}</div>`;
+  const canvas=$('#earth'),g=canvas.getContext('2d'),D=Math.PI/180;
+  const places=[[r.main?80.25:76.95,r.main?13.07:11.01],[55,25],[104,1],[140,35]];
+  let rot=84,angle=0,drag,old=0;
+  const point=([lon,lat])=>{
+   const phi=lat*D,lambda=(lon-rot)*D;
+   const x=Math.cos(phi)*Math.sin(lambda),z=Math.cos(phi)*Math.cos(lambda),y=Math.sin(phi);
+   return [x*316+450,380-(y*.975-z*.223)*316,z*.975+y*.223];
+  };
+  function paint(now){
+   globeFrame=0;
+   const live=!quiet&&!eco&&!document.hidden&&lab.open&&view==='globe'&&!excerpt.open&&!drag;
+   if(live)globeFrame=requestAnimationFrame(paint);
+   if(live&&now-old<40)return;
+   if(live){angle+=Math.min(80,now-old)*rate*.00038;rot+=Math.cos(angle)*.09}
+   old=now;g.clearRect(0,0,900,760);
+   const haze=g.createRadialGradient(450,380,15,450,380,369);
+   [[0,'#082f5d'],[.75,'#061b39'],[.852,'#094066'],[.856,'#13768b'],[.858,'#0063a34d'],[1,'#0070ff00']].forEach(([at,c])=>haze.addColorStop(at,c));
+   g.fillStyle=haze;g.fillRect(0,0,900,760);g.strokeStyle='#55caff35';g.lineWidth=1;
+   g.beginPath();
+   for(let axis=0;axis<2;axis++)for(let i=axis?-75:-180;i<(axis?90:180);i+=15){
+    let pen=false;
+    for(let j=axis?-180:-90;j<=(axis?180:90);j+=4){
+     const [x,y,z]=point(axis?[j,i]:[i,j]);
+     if(z>0){if(pen)g.lineTo(x,y);else g.moveTo(x,y)}pen=z>0;
+    }
+   }
+   g.stroke();g.fillStyle='#29baf1';
+   for(const [lat,left,right] of showcaseAssets.land)for(let k=left;k<=right;k+=2.5){
+    const [x,y,z]=point([k,lat]);if(z>0){g.globalAlpha=.18+.69*z;g.fillRect(x,y,3.8,3.8)}
+   }
+   g.globalAlpha=1;
+   const [x,y,z]=point(places[0]);if(z<0)return;
+   places.slice(1).forEach((p,i)=>{
+    const [u,v,w]=point(p);if(w<0)return;
+    const center=(x+u)*.5,high=Math.min(y,v)-85-i*30,t=(angle*.7+i*.33)%1;
+    g.strokeStyle=i===selection?'#00f0ff':'#5fbaff77';g.lineWidth=i===selection?3:1.6;
+    g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(center,high,u,v);g.stroke();
+    g.fillStyle='#8afeff';g.beginPath();g.arc(u,v,7,0,7);g.fill();
+    g.beginPath();g.arc(x*(1-t)**2+2*center*t*(1-t)+u*t*t,y*(1-t)**2+2*high*t*(1-t)+v*t*t,5,0,7);g.fill();
+    g.font='bold 22px monospace';g.fillText('0'+(i+1),u+10,v-9);
+   });
+   g.fillStyle='#ffbe46';g.beginPath();g.arc(x,y,9,0,7);g.fill();g.fillText('T04',x-19,y+38);
+  }
+  function wake(){cancelAnimationFrame(globeFrame);paint(performance.now()+50)}
+  canvas.onpointerdown=e=>{drag=[e.clientX,rot];canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(drag){rot=drag[1]-(e.clientX-drag[0])*.4;wake()}};
+  canvas.onlostpointercapture=()=>{drag=null;wake()};
+  refreshScene=()=>{
+   aside.innerHTML=`${label(T('Simulated network'))}<h3>192.0.2.14</h3>${grid('IPDR · '+T('Row')+' '+r.ref[1],r.ip)}
+    <p>Drag to rotate. Choose a simulated relay to follow a network path.</p>
+    <div class="drow">${[1,2,3].map((i)=>`<button class="mini" data-relay="${i-1}" aria-pressed="${selection===i-1}">0${i}</button>`).join('')}</div>
+    <div class="time-hint">${M()[0]} · ${T(M()[1])} · ${M()[2]}</div>
+    <small>Only the IP address, time and site come from the sample. The routes and relay locations are fictional.</small>${source(1)}`;
+   $$('[data-relay]').forEach(b=>b.onclick=()=>{selection=+b.dataset.relay;rot=(places[selection+1][0]+places[0][0])/2;refreshScene()});
+   icons();wake();
+  };
+  const listen=(on)=>{for(const [el,event] of [[document,'visibilitychange'],[window,'motionchange'],[excerpt,'close']])el[on?'addEventListener':'removeEventListener'](event,wake)};
+  listen(true);cleanup=()=>{listen(false);cancelAnimationFrame(globeFrame)};refreshScene();
+ }
+ function compare(){
+  let altered=true;
+  const original=r;
+  function populate(){
+   if(r!==original||view!=='compare'||!lab.open)return;
+   const sample=r.hashes[0],copy=altered?r.copyHash:sample;
+   const fields=['Row','Time IST','Phone','IMEI','Site'];
+   const facts=[r.ref[0],r.call,'•• 2841','•• 9026','T04'];
+   const side=i=>`<article class="sheet-side"><div class="flag ${i?'warn':'ok'}">${T(i?'Test copy':'Read-only original')}</div>
+    ${fields.map((f,n)=>`<div class="pair ${n===1&&altered?'diff':''}" data-pair="${n}" tabindex="0"><span>${T(f)}</span><strong>${n===1&&altered&&i?(r.main?'10:19':'09:16'):facts[n]}</strong></div>`).join('')}
+    <div class="seal">SHA-256</div><div class="digest">${(i?copy:sample)||T('Unavailable')}</div></article>`;
+   scene.innerHTML=`<div class="compare-file mono">${names[0]}</div><div class="pair-grid">${side(0)+side(1)}</div>`;
+   $$('.pair',scene).forEach(el=>el.onpointerenter=el.onfocus=el.onclick=()=>$$('.pair',scene).forEach(p=>p.classList.toggle('checking',p.dataset.pair===el.dataset.pair)));
+   aside.innerHTML=`${label(T('Evidence comparison'))}<h3>${T(!sample?'SHA-256 unavailable':sample===copy?'Identical bytes':'Hash mismatch')}</h3>
+   <p>${T(altered?'One timestamp differs by five minutes. The demo excludes this copy. The original stays intact.':'Both columns now use the original call record.')}</p>
+   ${tool('modify',altered?'Restore copy':'Change timestamp','rotate-ccw')}
+   <small>Hover or tap a row to compare the same field in both files.</small>${source(0)}`;
+   $('[data-tool=modify]').onclick=()=>{altered=!altered;populate();tone(altered?'alert':'verified')};
+   if(sample){audit(altered?'HASH_MISMATCH':'MATCH',names[0]);$$('.sheet-side .digest').forEach(el=>{if(!quiet)el.animate([{opacity:.25},{opacity:1}],{duration:1200/rate})})}
+   icons();
+  }
+  r.ready.then(populate);
+ }
+ function custody(){
+  const current=r;
+  function show(i){
+   scene.innerHTML=`<div class="chain-docs">${names.map((name,n)=>`<button class="mini" data-doc="${n}" aria-pressed="${n===i}">${icon(fileIcons[n])}${['CDR','IPDR','BANK'][n]}</button>`).join('')}</div>
+    <div class="custody-list">${current.audit.filter(a=>!names.includes(a.detail)||a.detail===names[i]).map(a=>`<div><time>${a.time}</time><div><strong>${a.event}</strong><small>${a.detail}</small></div></div>`).join('')}</div>`;
+   aside.innerHTML=`${label(T('Chain of custody'))}<h3>${names[i]}</h3>${grid(T('Read-only original'),number(current.files[i].length)+' B')}
+    <div class="digest">SHA-256<br>${r.hashes[i]||T('Unavailable')}</div>
+    ${source(i)}${tool('verify','Recheck bytes','shield-check')}<span class="ok" role="status"></span>
+    <small>Local demonstration log for this case and file. Times use your device clock. Reloading clears the log.</small>`;
+   $$('[data-doc]').forEach(b=>b.onclick=()=>show(+b.dataset.doc));
+   const verify=$('[data-tool=verify]');
+   verify.disabled=!r.hashes[i];
+   verify.onclick=async()=>{
+    const ok=await hash(current.files[i])===current.hashes[i];
+    if(current!==r||!verify.isConnected)return;
+    audit(ok?'RECHECK_OK':'HASH_MISMATCH',names[i]);tone(ok?'verified':'alert');show(i);
+    $('.custody-list').scrollTop=$('.custody-list').scrollHeight;
+    $('[role=status]',aside).textContent=ok?T('Verified'):T('Hash mismatch');
+   };
+   icons();
+  }
+  current.ready.then(()=>{if(r===current&&view==='custody'&&lab.open)show(0)});
+ }
+ function open(mode,id='026',file){
+  pauseTour();stopPlayback();selectCase(id);
+  if(file!=null){const pos=events.findIndex(e=>e[4]===[3,2,6][file]);index=pos;active=M()[4]}
+  lab.showModal();lab.scrollTop=0;$('#labSound').innerHTML=icon(audioOn?'volume-2':'volume-x');$('#labSound').setAttribute('aria-pressed',audioOn);
+  switchView(mode);motionFX.workspace.audio('scan');
+ }
+ lab.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.view)switchView(b.dataset.view);
+  if(b.dataset.source!=null){
+   stop();const i=+b.dataset.source;
+   audit('SOURCE_VIEW',names[i===3?0:i]);
+   if(i===3)await showSource({...r,ref:[r.other,...r.ref.slice(1)],rows:[[[r.other,r.altTime,'Inbound · •• 6072 · IMEI •• 9026 · T02']]]},0,false);
+   else await showSource(r,i,false);
+   const selected=r;$('#getSource').addEventListener('click',()=>{selected.audit.push({event:'SAMPLE_DOWNLOAD',detail:names[i===3?0:i],time:new Date().toTimeString().slice(0,8)})},{signal:sourceAbort.signal});
+  }
+  if(b.dataset.move){
+   const m=b.dataset.move;if(m==='start'||m==='play')play(m==='start');else seek(index+(m==='next'?1:-1));
+  }
+  if(b.id==='labSound'){await act('sound');b.setAttribute('aria-pressed',audioOn);b.innerHTML=icon(audioOn?'volume-2':'volume-x');icons()}
+  if(b.id==='labScreen'){
+   try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();ownScreen=true}}catch{b.disabled=true;b.textContent=T('Unavailable')}
+  }
+ });
+ let sourceAbort=new AbortController();
+ excerpt.addEventListener('close',()=>{sourceAbort.abort();sourceAbort=new AbortController();if(lab.open&&view==='custody')switchView('custody')});
+ $('#labCase').onchange=e=>{selectCase(e.target.value);switchView(view)};
+ lab.addEventListener('close',()=>{stop();cleanup();scene.replaceChildren();aside.replaceChildren();if(ownScreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});ownScreen=false});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+ window.addEventListener('motionchange',()=>{if(quiet)stop()});
+ document.addEventListener('click',e=>{
+  const el=e.target.closest('button');if(!el)return;
+  if(el.hasAttribute('data-lab'))open(el.dataset.lab,el.dataset.case,el.dataset.record);
+  if(el.hasAttribute('data-close'))closePanel(el);
+ });
+ return {open,retime(){if(loop){stop();play(false)}}};
+})();
+
 let enteredFull=false;
 document.addEventListener('fullscreenchange',()=>{enteredFull=desk.open&&!!document.fullscreenElement});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTour()});
@@ -6027,7 +7467,41 @@ three/build/three.module.js:
 }
 if(!compact){loadDesktopScene();initShowcase()}
 </script>
-<script type="text/plain" id="licenses">The MIT License
+<script type="text/plain" id="licenses">District paths adapted and simplified from https://github.com/datta07/INDIAN-SHAPEFILES\nMIT License
+
+Copyright (c) 2022
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+\nGlobe generated with world-atlas · Natural Earth\nCopyright 2013-2019 Michael Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+\nThe MIT License
 
 Copyright (c) 2019 Julian Garnier
 
