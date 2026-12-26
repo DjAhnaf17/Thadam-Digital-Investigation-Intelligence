@@ -31,11 +31,3 @@ Built as a single-file interactive experience using:
 - Godwin Rufus
 - Jawwad Ahnaf
 
----
-*Thadam assists investigative decisions. It does not make them.*
-```[cite: 1, 2, 3, 4, 7]
-
----
-
-### Suggested GitHub Topics (Tags)
-`tn-police-hackathon-2026` `digital-forensics` `local-ai` `langgraph` `llama-cpp` `tauri` `threejs` `gsap` `animejs` `cybercrime-investigation` `tamil-ai`
